@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OClHsTeBtQ4k3+BSb8HulztbfncHHaOgWC5W0GwVQEc='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eqZm0YlMZgpnINHd/gFGyn2EDQjvDRLLJADh4iRQd0E='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-3">
+<meta name="app-build" content="planner-pages-4">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PhD Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -827,6 +827,41 @@ html.snow-on.xmas .snow-tog{color:var(--c-exp);background:color-mix(in srgb,var(
 .schedule .switcher{flex-shrink:0}
 @media(max-width:520px){.day-nav .day-jump{flex-basis:100%}.schedule .rep-l{margin-left:0}.schedule .deadline{flex:1 0 100%}.wkgrid>*{min-width:0}}
 </style>
+<style>
+/* Local wallpaper themes. Keep scrolling content legible over the landscape. */
+html:root[data-look=mist]{--wall:url('themes/mist.webp');--bg:#e6eff1;--panel:#fbfeffda;--edge:#ffffffbb;--surface:#f9fcfd;--sunk:#dfeaf2cc;--ink:#1e3546;--muted:#435e71;--hair:#607e912b;--line:#54758940;--btn:#234355;--accent:#804f17;--sec-c:#48748c;--glass:#eff6f8be;--veil:#eff6f8bc}
+html:root[data-look=paper]{--wall:url('themes/paper.webp');--bg:#f5f1e6;--ink:#403c31;--muted:#685e49;--surface:#fffdf8;--panel:#fffdf8ed;--sunk:#eee9dec9;--line:#a08b5e4a;--edge:#c6b99d90;--btn:#4d5447;--sec-c:#716c4b;--hair:#947f5430;--glass:#f7f3e6ca;--veil:#fffaf092;--c-research:#606c4c}
+html:root[data-look=aurora]{--wall:url('themes/aurora.webp');--bg:#111d34;--ink:#f3f8ff;--muted:#c4d6e8;--surface:#223952;--panel:#0c1b32db;--edge:#c6ebff44;--sunk:#354e6b8c;--btn:#a6e3da;--on-btn:#0e2430;--line:#d0e8ff40;--hair:#c6e9ff30;--sec-c:#78e4d3;--ok:#80dfc4;--accent:#e9c890;--bad:#ffacb2;--accent-hi:#b7d7cf;--glass:#0a1e35ce;--veil:#0b182bb0;--accent-soft:#8edaca26}
+html[data-look] body::before,html[data-look].snow-on body::before{position:fixed;inset:0;height:auto;background:var(--wall) center center/cover no-repeat;opacity:1;z-index:-2}
+html[data-look=aurora] body::before,html[data-look=aurora].snow-on body::before{background-image:linear-gradient(#060f2129,#060f2114),var(--wall)}
+html[data-look] :is(.box,.it,.rows,.proj,.hero,.goal,.plan-sum,.day-link,.grp>.xb>.todos,.grp>.xb>.log,.hist){background:var(--panel);border-color:var(--edge);-webkit-backdrop-filter:blur(22px) saturate(115%);backdrop-filter:blur(22px) saturate(115%)}
+html[data-look] :is(.plan-sum,.day-link,.grp>.xb>.todos,.grp>.xb>.log,.hist){border-radius:13px;padding:10px 14px}
+html[data-look] .tabbar:not(.scrolled .tabbar){background:color-mix(in srgb,var(--glass) 38%,transparent);backdrop-filter:blur(10px)}
+html[data-look] :is(.grp-hd,.grp>.xb>.blank,.plan>.blank,.day-nav,.panel>.narrow>.hint,.page-h,.panel .filters){background:var(--veil);border-radius:13px;padding:7px 12px;backdrop-filter:blur(14px)}
+html[data-look] .page-h{width:fit-content;max-width:100%}
+html[data-look] .grp-hd{margin-bottom:6px}
+html[data-look] .mast{background:linear-gradient(var(--glass),transparent)}
+html[data-look] .box .field,html[data-look] .it .field{background:var(--sunk)}
+html[data-look=aurora] input::placeholder,html[data-look=aurora] textarea::placeholder{color:#bdcfe3}
+html[data-look] .mast .search input{background:var(--glass)}
+html[data-look] .grp>.xb>.blank{display:inline-block}
+html[data-look] .wkgrid .stack,html[data-look] .grp{min-width:0}
+html[data-look] :is(.brand-sub,.tabs){color:var(--ink)}
+.look-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.look-tile{font:500 13px var(--f-body);cursor:pointer;color:var(--ink);padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.look-tile[aria-pressed=true]{border-color:var(--sec-c);box-shadow:0 0 0 1px var(--sec-c)}
+.look-art{display:block;border-radius:10px;aspect-ratio:1.85;background-position:center;background-size:cover;position:relative}
+.look-tile[aria-pressed=true] .look-art:after{content:'✓';position:absolute;top:6px;right:6px;border-radius:50%;width:20px;line-height:20px;background:var(--ink);color:var(--surface)}
+.look-tile:hover{border-color:var(--sec-c)}
+.look-tile .look-name{display:block;padding:7px 0 4px}
+[data-v=classic] .look-art{background:linear-gradient(145deg,#f8fbff,#d7e2f0 50%,#34445a 50%,#162032)}
+[data-v=mist] .look-art{background-image:url('themes/mist.webp')}
+[data-v=paper] .look-art{background-image:url('themes/paper.webp')}
+[data-v=aurora] .look-art{background-image:url('themes/aurora.webp')}
+.look-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.look-heading .hint{margin:0}
+@media(max-width:600px){.look-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.look-art{aspect-ratio:2.25}html[data-look] body::before,html[data-look].snow-on body::before{background-position:91% center}html[data-look] .day-nav{padding:8px}html[data-look] .grp-hd{padding:7px 9px}}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -999,7 +1034,7 @@ function ulTree(list){return `<ul class="list">${list.map(n=>`<li data-find>${md
 /* ============================== state ============================== */
 let D=null;                       // synced data (lives in the private repo)
 const CFG_KEY='plan-ui.github',CACHE_KEY='plan-ui.cache',UI_KEY='plan-ui.ui',PREVIEW_KEY='plan-ui.preview';
-const U=Object.assign({tab:'week',week:'',rf:'',rsort:false,ff:'hi',tf:'ddl',cfWho:'',cfTag:'',theme:'system',snow:'auto',pickArea:'',paper:'C',draft:'',sub:'half'},ls.get(UI_KEY)||{});
+const U=Object.assign({tab:'week',week:'',rf:'',rsort:false,ff:'hi',tf:'ddl',cfWho:'',cfTag:'',look:'classic',theme:'system',snow:'auto',pickArea:'',paper:'C',draft:'',sub:'half'},ls.get(UI_KEY)||{});
 U.exp=U.exp||{};U.selView=U.selView||{};
 const T={editStudent:'',addingStudent:false,editTodo:'',ddlOpen:{},open:{},openLog:{},editBlock:'',editItem:'',adding:'',editConv:'',picker:false,confirm:'',connectErr:'',connectStage:'',stale:{}};
 const saveUI=()=>ls.set(UI_KEY,U);
@@ -1630,6 +1665,22 @@ const THINK={
       <form class="add slim" data-form="absorb"><input type="text" class="field" id="absorb-t" name="t" placeholder="+ 新的想法" required aria-label="新的想法"><button class="btn sm" type="submit">添加</button></form></div>`,{closed:true,count:D.absorb.filter(x=>!x.done).length,hide:'w:absorb'})}`}
 };
 
+const looks=[['classic','默认'],['mist','山岚晨雾'],['paper','极简学术'],['aurora','极光星夜']]
+const appearanceKey='planner.appearance.v1'
+function loadAppearance(){
+  try{
+    const value=JSON.parse(localStorage.getItem(appearanceKey))
+    if(looks.some(([id])=>id===value?.look))U.look=value.look
+    if(['system','light','dark'].includes(value?.theme))U.theme=value.theme
+    if(['auto','on','heavy','off'].includes(value?.snow))U.snow=value.snow
+  }catch{}
+}
+function saveAppearance(){
+  try{localStorage.setItem(appearanceKey,JSON.stringify({look:U.look,theme:U.theme,snow:U.snow}))}catch{toast('浏览器禁止保存偏好，本次选择仅在当前页面生效')}
+}
+function lookChooser(){
+  return `<div class="look-grid" role="group" aria-label="背景主题">${looks.map(([id,label])=>`<button type="button" class="look-tile" data-act="look" data-v="${id}" aria-pressed="${U.look===id}"><span class="look-art" aria-hidden="true"></span><span class="look-name">${label}</span></button>`).join('')}</div>`
+}
 function renderSettings(){
   const c=GH.cfg;const dis=T.confirm==='disconnect';const imp=T.confirm==='import';
   const hidden=Object.entries(D.hidden||{});
@@ -1646,7 +1697,8 @@ function renderSettings(){
       <input type="file" id="import-file" accept="application/json,.json" data-act="import" hidden>
       ${Sync.mode==='github'?`<button class="btn danger" type="button" data-act="disconnect" style="margin-left:auto">${dis?'确认退出':'退出登录'}</button>`:''}
     </div></section>
-  <section class="box"><h2 class="h-sm">外观</h2>${filterChips('theme',U.theme,[['system','跟随系统'],['light','浅色'],['dark','深色']])}
+  <section class="box"><div class="look-heading"><h2 class="h-sm">外观</h2><span class="hint">主题仅保存在本浏览器</span></div>${lookChooser()}
+    <div class="sub-opt" id="classic-mode" ${U.look==='classic'?'':'hidden'}><span class="small muted">明暗模式</span>${filterChips('theme',U.theme,[['system','跟随系统'],['light','浅色'],['dark','深色']])}</div>
     <div class="sub-opt"><span class="small muted">节日氛围</span>${filterChips('snow',U.snow||'auto',[['auto','圣诞季自动'],['on','丰沛飘雪'],['heavy','漫天大雪'],['off','关闭']])}</div></section>
   <p class="hint">版本 ${esc(BUILD)}</p>
   <section class="box" id="settings-hidden"><h2 class="h-sm">已删除的窗口</h2>
@@ -1669,6 +1721,7 @@ function renderConnect(){
       <div class="btnrow"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'正在连接…':'打开规划'}</button>${D?'<button class="btn ghost" type="button" data-act="connect-cancel">返回</button>':''}</div>
       <p class="hint">令牌只发送给 GitHub。刷新或关闭页面后需重新输入。</p>
     </form>
+    <details class="box"><summary style="cursor:pointer">背景主题 · <span id="active-look">${looks.find(([id])=>id===U.look)[1]}</span></summary>${lookChooser()}</details>
     <details class="box"><summary style="cursor:pointer">第一次使用，如何创建令牌？</summary>
       <ol style="margin-top:15px;line-height:1.7"><li>在 GitHub <a href="https://github.com/settings/personal-access-tokens/new?name=PhD+Planner&amp;contents=write&amp;expires_in=90" target="_blank" rel="noopener noreferrer">创建细粒度令牌 ↗</a>。</li>
       <li>在 Only select repositories 中只选私有数据仓库。</li>
@@ -1877,7 +1930,23 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 /* text areas grow with their text (hidden ones are fitted when their section opens) */
 function fitTA(t){if(!t.offsetParent||t.classList.contains('code'))return;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px'}
 function fitAll(root){if(root)root.querySelectorAll('textarea.field').forEach(fitTA)}
-function applyTheme(){const r=document.documentElement;if(U.theme==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',U.theme);if(typeof Snow!=='undefined')Snow.retheme()}
+function applyTheme(){
+  const r=document.documentElement
+  if(U.look==='classic')delete r.dataset.look
+  else r.dataset.look=U.look
+  const mode=U.look==='classic'?U.theme:U.look==='aurora'?'dark':'light'
+  if(mode==='system')delete r.dataset.theme
+  else r.dataset.theme=mode
+  Snow.retheme()
+}
+function selectLook(id){
+  const selected=looks.find(([key])=>key===id)
+  if(!selected||U.look===id)return
+  U.look=id;saveAppearance();applyTheme();Snow.sync()
+  document.querySelectorAll('[data-act="look"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===id)))
+  const label=document.getElementById('active-look');if(label)label.textContent=selected[1]
+  const mode=document.getElementById('classic-mode');if(mode)mode.hidden=id!=='classic'
+}
 function download(){const blob=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='phd-plans-'+TODAY_ISO+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function readFile(input){return new Promise((res,rej)=>{const f=input.files&&input.files[0];if(!f)return rej(new Error('没有选择文件'));const r=new FileReader();r.onload=()=>{try{res(JSON.parse(r.result))}catch(e){rej(new Error('不是有效的 JSON 文件'))}};r.onerror=()=>rej(new Error('读取文件失败'));r.readAsText(f)})}
 
@@ -1953,9 +2022,10 @@ document.addEventListener('click',async e=>{
     case 'exp':{const box=b.closest('[data-key]');const body=box&&box.querySelector(':scope > .xb');if(!body)return;
       const open=body.hidden||body.dataset.closing==='1';box.classList.toggle('open',open);b.setAttribute('aria-expanded',open);U.exp[box.dataset.key]=open;saveUI();Motion.slide(body,open);return}
     case 'sel':{const it=itemById(id);if(!it)return;it.sel=!it.sel;commit(it.sel?'标为 Selected':'取消 Selected');return}
-    case 'theme':U.theme=v;saveUI();applyTheme();render();return;
-    case 'snow':U.snow=v;saveUI();Snow.sync();render();return;
-    case 'snow-toggle':{const cur=Snow.mode();U.snow=cur==='off'?'on':cur==='normal'?'heavy':'off';saveUI();Snow.sync();if(U.tab==='settings')render();
+    case 'look':selectLook(v);return;
+    case 'theme':U.theme=v;saveAppearance();applyTheme();render();return;
+    case 'snow':U.snow=v;saveAppearance();Snow.sync();render();return;
+    case 'snow-toggle':{const cur=Snow.mode();U.snow=cur==='off'?'on':cur==='normal'?'heavy':'off';saveAppearance();Snow.sync();if(U.tab==='settings')render();
       toast(U.snow==='heavy'?'❄️ 已切换为漫天大雪（再点一次可暂停）':U.snow==='on'?(Snow.xmas?'🎄 圣诞快乐！已开启丰沛飘雪':'❄️ 已开启丰沛飘雪'):'已暂停飘雪，随时点顶部「❄ 飘雪」重开');return}
     case 'tl-sec':U.tlSec=v;break;
     case 'cf-who':U.cfWho=v;break; case 'cf-tag':U.cfTag=v;break; case 'pick-area':U.pickArea=v;break;
@@ -2077,8 +2147,8 @@ const Snow=(()=>{
   const m=NOW.getMonth()+1,day=NOW.getDate();
   const xmas=m===12&&day>=20&&day<=26,season=(m===12&&day>=15)||(m===1&&day<=5);
   let w=0,h=0,dpr=1,raf=0,last=0,flakes=[],sprites=[],mx=-999,my=-999,mvx=0,mvy=0;
-  const isDark=()=>U.theme==='dark'||(U.theme!=='light'&&dm.matches);
-  const mode=()=>U.snow==='heavy'?'heavy':(U.snow==='on'||((U.snow||'auto')==='auto'&&season&&!rm.matches))?'normal':'off';
+  const isDark=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&dm.matches);
+  const mode=()=>U.snow==='heavy'?'heavy':(U.snow==='on'||((U.snow||'auto')==='auto'&&U.look==='classic'&&season&&!rm.matches))?'normal':'off';
   const active=()=>mode()!=='off';
   function buildSprites(){
     if(!ctx)return;const dark=isDark();sprites=[];
@@ -2199,7 +2269,7 @@ function rebaseExample(d){
 async function boot(){
   const h0=(location.hash||'').slice(1);const h=(h0==='intern'||h0==='visit')?'exp':h0;if(U.tab==='intern'||U.tab==='visit')U.tab='exp';if(U.pickArea&&!SECNAME[U.pickArea])U.pickArea='';if(PANELS[h])U.tab=h;if(!PANELS[U.tab])U.tab='week';U.week='';
   paintToday();
-  applyTheme();
+  loadAppearance();applyTheme();
   document.documentElement.dataset.sec=U.tab||'week';
   Snow.sync();
   renderConnect()
