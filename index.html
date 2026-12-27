@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2lYRpm7LTb7X5HY3vadK3MMucwEYRcYR/BCdgDTCIco='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OClHsTeBtQ4k3+BSb8HulztbfncHHaOgWC5W0GwVQEc='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-2">
+<meta name="app-build" content="planner-pages-3">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PhD Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -809,6 +809,24 @@ html.snow-on.xmas .snow-tog{color:var(--c-exp);background:color-mix(in srgb,var(
 .sub-opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--hair)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
+<style>
+.schedule{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 0 100%;min-width:0}
+.switcher{display:inline-flex;gap:2px;background:var(--sunk);padding:3px;border-radius:10px}
+.switcher button{font:inherit;font-size:13px;padding:6px 13px;border:0;background:transparent;color:var(--muted);border-radius:8px;cursor:pointer}
+.switcher button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #0002;font-weight:600}
+.schedule .field,.day-picker{min-width:0;max-width:100%}
+.schedule .deadline{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.schedule .rep-l{margin-left:auto}
+.quick-box #wkq-item,.quick-box #wkq-t{flex:1 0 100%;width:100%;min-width:0}
+.quick-box form{gap:10px}
+.day-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.day-nav .switcher{margin-right:5px}
+.day-nav .wklabel{font-size:19px}
+.day-jump{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.day-link{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.schedule .switcher{flex-shrink:0}
+@media(max-width:520px){.day-nav .day-jump{flex-basis:100%}.schedule .rep-l{margin-left:0}.schedule .deadline{flex:1 0 100%}.wkgrid>*{min-width:0}}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -843,7 +861,7 @@ html.snow-on.xmas .snow-tog{color:var(--c-exp);background:color-mix(in srgb,var(
 'use strict';
 
 /* ============================== constants ============================== */
-const TABS=[['week','本周'],['research','科研'],['admin','杂事'],['think','思考'],['tl','时间线']];
+const TABS=[['week','本天'],['research','科研'],['admin','杂事'],['think','思考'],['tl','时间线']];
 const TABNAME=Object.fromEntries(TABS);
 const AREAS=['research','exp','admin','career','profile','step'];
 const AREANAME={research:'科研',exp:'经历',intern:'经历',visit:'经历',career:'维度',profile:'维度',expo:'维度',net:'维度',talk:'维度',service:'维度',admin:'杂事',step:'思考'};
@@ -882,8 +900,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
-const NOW=new Date(), TODAY=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
-const TODAY_ISO=iso(TODAY), TODAY_YM=TODAY_ISO.slice(0,7);
+let NOW=new Date(), TODAY=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+let TODAY_ISO=iso(TODAY), TODAY_YM=TODAY_ISO.slice(0,7);
 const daysTo=s=>{const d=parseD(s);return d?Math.round((d-TODAY)/864e5):null};
 const mdShort=s=>{const d=parseD(s);return d?(d.getMonth()+1)+'.'+d.getDate():''};
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -995,7 +1013,7 @@ function normalize(d){const out=Object.assign(clone(EMPTY),d||{});for(const k of
   return out}
 function foldWeek(W,h,x){const a=W[h],b=isObj(W[x])?W[x]:{};
   a.plan=[...new Set([...(a.plan||[]),...(b.plan||[])])];
-  for(const f of ['rec','focus','skip'])if(isObj(b[f]))a[f]=Object.assign({},b[f],isObj(a[f])?a[f]:{});
+  for(const f of ['rec','focus','skip','days'])if(isObj(b[f]))a[f]=Object.assign({},b[f],isObj(a[f])?a[f]:{});
   for(const f of ['goals','review']){const v=String(b[f]||'').trim();if(v&&!String(a[f]||'').includes(v))a[f]=a[f]?a[f]+'\n'+v:v}
   delete W[x]}
 function reindex(){PLAN_CACHE={};setSpans(D.weeks);paintToday();
@@ -1022,7 +1040,7 @@ function planIds(wk){if(PLAN_CACHE[wk])return PLAN_CACHE[wk];
   const ids=[...(W.plan||[]).filter(id=>!skip[id]&&visibleItem(itemById(todoById(id)?.item))),...auto];return PLAN_CACHE[wk]=[...new Set(ids)]}
 const inWeek=(id,wk)=>planIds(wk).includes(id);
 function weekAdd(wk,id){const w=ensureWeek(wk);w.skip=w.skip||{};delete w.skip[id];if(!w.plan.includes(id))w.plan.push(id)}
-function weekRemove(wk,id){const w=ensureWeek(wk);w.plan=w.plan.filter(x=>x!==id);delete w.focus[id];const t=todoById(id);if(t&&t.ddl){w.skip=w.skip||{};w.skip[id]=true}}
+function weekRemove(wk,id){const entry=todoById(id);if(entry?.scheduled&&planOf(entry.scheduled)===wk)delete entry.scheduled;const w=ensureWeek(wk);w.plan=w.plan.filter(x=>x!==id);delete w.focus[id];const t=todoById(id);if(t&&t.ddl){w.skip=w.skip||{};w.skip[id]=true}}
 const block=id=>D.blocks[id]||{title:'',type:'list',text:''};
 const addLog=(item,t,extra)=>D.logs.push(Object.assign({id:uid(),item,d:TODAY_ISO,t},extra||{}));
 
@@ -1143,12 +1161,15 @@ const lineEnd=(chip,info,tog)=>chip||info||tog?`<span class="td-s">${chip}${info
 function todoLine(t,ctx,o={}){
   const it=itemById(t.item);const cid=`cb-${ctx}-${t.id}`;const wk=o.wk||CUR_WK;
   const ddl=o.noDdl?'':(t.ddl||T.ddlOpen[t.id])?`<input type="date" id="dd-${ctx}-${t.id}" class="ddl" data-act="ddl" data-id="${esc(t.id)}" value="${esc(t.ddl||'')}" aria-label="DDL：${esc(t.t)}">`:(t.done?'':`<button type="button" class="wkb" data-act="ddl-open" data-id="${esc(t.id)}" data-v="${ctx}">DDL</button>`);
+  const targetDay=wk===CUR_WK?TODAY_ISO:U.day&&planOf(U.day)===wk?U.day:''
+  const scheduleTag=t.scheduled?`<span class="tag" title="计划日期 ${esc(t.scheduled)}">计划 ${mdShort(t.scheduled)}</span>`:''
+  const assign=ctx==='wk'&&U.weekMode&&targetDay&&!t.done&&!t.scheduled?`<button type="button" class="wkb" data-act="assign-day" data-id="${esc(t.id)}" data-v="${targetDay}">安排到${targetDay===TODAY_ISO?'今天':mdShort(targetDay)}</button>`:''
   const inW=!o.noWeek&&!t.del&&inWeek(t.id,wk);const foc=o.focus&&isFocus(wk,t.id);
   return `<div class="td ln${t.done?' done':''}${foc?' focus':''}"${o.find?' data-find':''}>
     <input type="checkbox" id="${cid}" data-act="done" data-id="${esc(t.id)}"${t.done?' checked':''} aria-label="完成：${esc(t.t)}">
     ${T.editTodo===ctx+':'+t.id?`<form class="td-edit" data-form="todo-edit"><textarea class="field" rows="1" id="te-${ctx}-${t.id}" name="t" aria-label="修改 To-Do" data-edit="todo" data-key="${ctx}:${esc(t.id)}" data-id="${esc(t.id)}" autocomplete="off">${esc(t.t)}</textarea></form>`
       :`<button type="button" class="td-t" data-act="todo-edit" data-id="${esc(t.id)}" data-v="${ctx}" title="点击修改"><span class="tx">${md(t.t)}</span>${t.del?' <span class="tag">已删除</span>':''}</button>`}
-    ${lineEnd(o.chip&&it?itemChip(it):'',dueBadge(t),`${inW?wkBtn(t,wk):''}${foc?focBtn(t.id,wk,true):''}${o.focus?'':focTag(t.id)}`)}
+    ${lineEnd(o.chip&&it?itemChip(it):'',scheduleTag+dueBadge(t),`${assign}${inW?wkBtn(t,wk):''}${foc?focBtn(t.id,wk,true):''}${o.focus?'':focTag(t.id)}`)}
     <span class="act">${o.focus&&!foc&&!t.done?focBtn(t.id,wk,false):''}${ddl}${o.noWeek||t.del||inW||t.done?'':wkBtn(t,wk)}${o.remove?`<button class="x" type="button" data-act="wk-remove" data-id="${esc(t.id)}" data-v="${o.wk}" aria-label="移出这周计划" title="移出这周">−</button>`:''}${t.done||t.del?'':`<button type="button" class="wkb" data-act="to-weekly" data-id="${esc(t.id)}" title="改成每周任务">↻每周</button>`}${o.noDel||t.del?'':`<button class="x" type="button" data-act="todo-del" data-id="${esc(t.id)}" aria-label="删除 To-Do：${esc(t.t)}">×</button>`}</span><button class="more" type="button" data-act="more" aria-label="更多操作">⋯</button>
   </div>`}
 /* weekly tasks: belong to an item, show up every week, done state kept per week */
@@ -1180,10 +1201,60 @@ function weeklyLine(it,w,ctx,o={}){const wk=o.wk||CUR_WK;const on=recOn(wk,w.id)
       `${sk?`<button type="button" class="wkb" data-act="wkly-unskip" data-id="${esc(w.id)}" data-v="${wk}" title="这周还是要做">恢复这周</button>`:''}${foc?focBtn(w.id,wk,true):''}${o.focus?'':focTag(w.id)}`)}
     ${acts?`<span class="act">${acts}</span><button class="more" type="button" data-act="more" aria-label="更多操作">⋯</button>`:''}
   </div>`}
+function scheduleFields(mode='today',day=TODAY_ISO){
+  return `<div class="schedule"><input type="hidden" name="when" value="${mode}">
+    <div class="switcher" role="group" aria-label="安排时间">${[['today','本天'],['week','本周'],['date','选日期']].map(([key,title])=>`<button type="button" data-act="schedule" data-v="${key}" aria-pressed="${key===mode}">${title}</button>`).join('')}</div>
+    <input type="date" class="field" name="scheduled" aria-label="计划日期" value="${day}" ${mode==='date'?'required':'hidden disabled'}>
+    <label class="deadline">截止日期（可选）<input type="date" class="field" name="d" aria-label="截止日期（可选）"></label>
+    <label class="rep-l"><input type="checkbox" name="rep"> 每周重复</label></div>`
+}
+function refreshDate(redraw=true){
+  const now=new Date(),current=iso(now)
+  if(current===TODAY_ISO)return
+  if(U.day===TODAY_ISO)U.day=''
+  NOW=now;TODAY=parseD(current);TODAY_ISO=current;TODAY_YM=current.slice(0,7)
+  if(D){
+    reindex()
+    if(redraw)renderSoft()
+  }else{CUR_WK=isoWeek(TODAY);paintToday()}
+}
+setInterval(refreshDate,30000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDate()})
+function saveScheduled(f,item,v){
+  refreshDate(false)
+  const it=itemById(item)
+  if(!it){toast('请先在科研或杂事中添加一个项目');return}
+  const when=v('when'),day=when==='today'?TODAY_ISO:when==='week'?'':v('scheduled')
+  if(day&&(!DAY_RE.test(day)||day<'1000-01-01')){toast('请选择有效的计划日期');return}
+  const wk=day?planOf(day):CUR_WK
+  if(v('rep')){
+    const w={id:'w'+uid(),t:v('t'),created:day||TODAY_ISO}
+    if(day)w.weekday=parseD(day).getDay()
+    it.weekly=it.weekly||[];it.weekly.push(w)
+  }else{
+    const td=addTodo(item,v('t'),v('d'),wk)
+    if(day)td.scheduled=day
+    else td.weekOnly=true
+  }
+  if(f.dataset.form==='wk-quick'){
+    U.lastItem=item;U.weekMode=!day;U.day=day||TODAY_ISO;U.week=wk===CUR_WK?'':wk
+  }else U.exp[item]=true
+  saveUI();commit('安排待办');toast(day?'已安排到 '+day:'已加入本周计划')
+}
+document.addEventListener('change',e=>{
+  const el=e.target
+  if(el.matches('.schedule [name=rep]')){
+    const ddl=el.form.elements.namedItem('d')
+    ddl.disabled=el.checked;ddl.closest('label').hidden=el.checked
+  }
+  if(el.matches('.day-picker')&&DAY_RE.test(el.value)&&el.value>='1000-01-01')showDay(el.value)
+})
+function showDay(day){
+  U.day=day;U.weekMode=false;U.week='';render()
+}
 function todoAdd(it){return `<form class="add slim" data-form="todo-add" data-item="${esc(it.id)}">
     <input type="text" class="field" id="add-t-${esc(it.id)}" name="t" placeholder="+ 添加 To-Do" aria-label="新 To-Do" required>
-    <input type="date" class="field" id="add-d-${esc(it.id)}" name="d" aria-label="DDL（可选）">
-    <label class="rep-l" title="每周自动出现一次，每周单独打勾"><input type="checkbox" name="rep" id="add-r-${esc(it.id)}"> 每周</label>
+    ${scheduleFields()}
     <button class="btn sm" type="submit">添加</button></form>`}
 function logPart(it){
   const logs=D.logs.filter(l=>l.item===it.id).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);const k='log:'+it.id;const open=isOpen(k);
@@ -1306,11 +1377,17 @@ const pageHead=(title,aside)=>`<div class="page-h"><h1>${title}</h1>${aside?`<di
 
 /* ============================== panels ============================== */
 function renderWeek(){
-  const wk=headOf(U.week||CUR_WK);const W=week(wk);const [mon,sun]=weekRange(wk);const [d0,d1]=weekDays(wk);
+  const daily=!U.weekMode,day=U.day||TODAY_ISO
+  const wk=daily?planOf(day):headOf(U.week||CUR_WK);const W=week(wk);
+  const notes=daily?(W.days?.[day]||{}):W;
+
+  const fallsHere=t=>!daily||t.scheduled===day||(!t.scheduled&&!t.weekOnly&&t.ddl===day)
+  const repeatsHere=x=>!daily||(x.w.weekday===parseD(day).getDay()&&(!x.w.created||x.w.created<=day))
+  const [mon,sun]=weekRange(wk);const [d0,d1]=weekDays(wk);
   const isCur=wk===CUR_WK,isPast=wk<CUR_WK;
-  const plan=planIds(wk).map(todoById).filter(Boolean);
-  const allW=weeklyFor(wk);const openW=allW.filter(x=>!recOn(wk,x.w.id)),doneW=allW.filter(x=>recOn(wk,x.w.id));
-  const skippedW=weeklyFor(wk,true).filter(x=>skipOn(wk,x.w.id));
+  const fullPlan=planIds(wk).map(todoById).filter(Boolean);const plan=fullPlan.filter(fallsHere);
+  const fullWeekly=weeklyFor(wk);const allW=fullWeekly.filter(repeatsHere);const openW=allW.filter(x=>!recOn(wk,x.w.id)),doneW=allW.filter(x=>recOn(wk,x.w.id));
+  const skippedW=weeklyFor(wk,true).filter(repeatsHere).filter(x=>skipOn(wk,x.w.id));
   const done=plan.filter(t=>t.done).length+doneW.length,total=plan.length+allW.length;
   const openPlan=plan.filter(t=>!t.done),donePlan=plan.filter(t=>t.done);
   const CARDS=[['research','科研'],['rest','其他']];
@@ -1345,26 +1422,32 @@ function renderWeek(){
   const logsThisWeek=D.logs.filter(l=>!l.auto&&l.d>=mon&&l.d<=sun&&visibleItem(itemById(l.item)));
   const others=Object.keys(D.weeks).filter(k=>k!==wk&&!HEAD[k]).sort().reverse();
   const quick=`<form class="add slim" data-form="wk-quick" data-wk="${wk}">
-      <select class="field" id="wkq-item" name="item" aria-label="属于哪个条目">${SECTIONS.map(([a,nm])=>{const its=secItems(a);return its.length?`<optgroup label="${nm}">${its.map(it=>`<option value="${esc(it.id)}"${it.id===U.lastItem?' selected':''}>${esc(label(it))}</option>`).join('')}</optgroup>`:''}).join('')}</select>
-      <input type="text" class="field" id="wkq-t" name="t" placeholder="+ 新建 To-Do 放进这周" required aria-label="新 To-Do">
-      <input type="date" class="field" id="wkq-d" name="d" aria-label="DDL（可选）">
-      <label class="rep-l" title="每周自动出现一次"><input type="checkbox" name="rep" id="wkq-r"> 每周</label>
+      <select class="field" id="wkq-item" name="item" required aria-label="属于哪个条目">${D.items.some(visibleItem)?'':'<option value="">请先在科研或杂事中添加项目</option>'}${SECTIONS.map(([a,nm])=>{const its=secItems(a);return its.length?`<optgroup label="${nm}">${its.map(it=>`<option value="${esc(it.id)}"${it.id===U.lastItem?' selected':''}>${esc(label(it))}</option>`).join('')}</optgroup>`:''}).join('')}</select>
+      <input type="text" class="field" id="wkq-t" name="t" placeholder="+ 新建 To-Do" required aria-label="新 To-Do">
+      ${scheduleFields(daily?(day===TODAY_ISO?'today':'date'):isCur?'week':'date',daily?day:mon)}
       <button class="btn sm" type="submit">添加</button></form>`;
   return `
-  <div class="wknav">
+  <div class="day-nav">
+    <div class="switcher" role="group" aria-label="计划视图"><button type="button" data-act="day-go" data-v="${TODAY_ISO}" aria-pressed="${daily}">本天</button><button type="button" data-act="wk-go" data-v="${CUR_WK}" aria-pressed="${!daily}">本周</button></div>
+    ${daily?`<div class="day-jump"><button class="btn ghost sm" data-act="day-go" data-v="${dayPlus(day,-1)}" aria-label="前一天">←</button>
+    <input class="field day-picker" type="date" aria-label="查看日期" value="${day}"><span class="hint">周${'日一二三四五六'[parseD(day).getDay()]}</span>
+    <button class="btn ghost sm" data-act="day-go" data-v="${dayPlus(day,1)}" aria-label="后一天">→</button>
+    ${day===TODAY_ISO?'':`<button class="btn sm" data-act="day-go" data-v="${TODAY_ISO}">回到今天</button>`}</div>`:`<div class="day-jump">
     <button class="btn ghost sm" type="button" data-act="wk-go" data-v="${prev}" aria-label="上周">←</button>
     <h1 class="wklabel">${isCur?'本周':isPast?'往期':'未来'} <span>${wkName(wk)} · ${mdShort(d0)}–${mdShort(d1)}${SPAN[wk]?` · ${Math.round((parseD(d1)-parseD(d0))/864e5)+1} 天`:''}</span></h1>
     <button class="btn ghost sm" type="button" data-act="wk-go" data-v="${addWeeks(wk,1)}" aria-label="下周">→</button>
     ${isCur?'':`<button class="btn sm" type="button" data-act="wk-go" data-v="${CUR_WK}">回到本周</button>`}
+  </div>`}
   </div>
   <div class="wkgrid">
     <div class="stack">
-      <textarea class="field goal" id="wk-goals" data-wk="${wk}" data-field="goals" placeholder="这周最重要的事…" rows="2" aria-label="这周目标">${esc(W.goals||'')}</textarea>
+      <textarea class="field goal" id="wk-goals" data-wk="${wk}" data-day="${daily?day:''}" data-field="goals" placeholder="${daily?'这天最重要的事…':'这周最重要的事…'}" rows="2" aria-label="${daily?'当天目标':'这周目标'}">${esc(notes.goals||'')}</textarea>
       <div class="plan-sum">
-        <div class="meter"><span>本周完成 ${done}/${total}</span><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div></div>
-        ${carry.length?`<button class="linkbtn" type="button" data-act="wk-carry" data-v="${wk}" title="只挪普通待办（还是同一条，不会新建）；每周任务本来就会自动出现">把上周没完成的 ${carry.length} 项移过来</button>`:''}
+        <div class="meter"><span>${daily?'当天':'本周'}完成 ${done}/${total}</span><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div></div>
+        ${!daily&&carry.length?`<button class="linkbtn" type="button" data-act="wk-carry" data-v="${wk}" title="只挪普通待办（还是同一条，不会新建）；每周任务本来就会自动出现">把上周没完成的 ${carry.length} 项移过来</button>`:''}
       </div>
-      <div class="plan">${planHtml||'<p class="blank">这周还没有计划。</p>'}</div>
+      <div class="plan">${planHtml||(daily?'<p class="blank">当天还没有计划。</p>':'<p class="blank">这周还没有计划。</p>')}</div>
+      ${daily?`<div class="day-link"><span>整周待办 · ${fullPlan.filter(t=>!t.done).length+fullWeekly.filter(x=>!recOn(wk,x.w.id)).length} 项未完成</span><button type="button" class="linkbtn" data-act="wk-go" data-v="${wk}">查看周计划 →</button></div>`:''}
       ${skippedW.length?`<div class="chips skip-l"><span class="hint">这周跳过的每周任务：</span>${skippedW.map(x=>`<span class="tag restore"><span>${esc(x.w.t)}</span><button class="linkbtn" type="button" data-act="wkly-unskip" data-id="${esc(x.w.id)}" data-v="${wk}">恢复</button></span>`).join('')}</div>`:''}
 
 
@@ -1376,8 +1459,8 @@ function renderWeek(){
 
       ${upcoming.length?`<section class="box"><h2 class="h-sm">接下来两周到期</h2><div class="todos">${upcoming.map(t=>todoLine(t,'up',{chip:true,noDel:true,find:true})).join('')}</div></section>`:''}
       ${doneThisWeek.length+logsThisWeek.length===0?'':group('wk-done','这周完成',`<div class="log">${[...doneThisWeek.map(t=>({d:t.doneAt,t:'✓ '+t.t,it:itemById(t.item)})),...logsThisWeek.map(l=>({d:l.d,t:l.t,it:itemById(l.item)}))].sort((a,b)=>a.d<b.d?1:-1).map(e=>`<div class="log-e"><span class="d">${esc(mdShort(e.d))}</span><span class="t">${md(e.t)}</span><span>${e.it?itemChip(e.it):''}</span></div>`).join('')||'<p class="blank">还没有。</p>'}</div>`,{closed:true,count:doneThisWeek.length+logsThisWeek.length})}
-      ${open.length===0?'':group('wk-pick',`从各分区挑选`,`${filterChips('pick-area',U.pickArea,[['','全部'],...SECTIONS])}<div class="todos">${pickList.map(pickLine).join('')||'<p class="blank">没有可挑选的 To-Do。</p>'}</div>`,{closed:true,count:open.length})}
-      ${group('wk-review','复盘',`<textarea class="field" id="wk-review" data-wk="${wk}" data-field="review" placeholder="做得好的、没做完的原因、下周要调整的…" rows="4">${esc(W.review||'')}</textarea>`,{closed:!W.review})}
+      ${daily||open.length===0?'':group('wk-pick',`从各分区挑选`,`${filterChips('pick-area',U.pickArea,[['','全部'],...SECTIONS])}<div class="todos">${pickList.map(pickLine).join('')||'<p class="blank">没有可挑选的 To-Do。</p>'}</div>`,{closed:true,count:open.length})}
+      ${group(daily?'day-review':'wk-review',daily?'当天复盘':'本周复盘',`<textarea class="field" id="wk-review" data-wk="${wk}" data-day="${daily?day:''}" data-field="review" placeholder="${daily?'今天完成了什么，明天有什么安排？':'做得好的、没做完的原因、下周要调整的…'}" rows="4">${esc(notes.review||'')}</textarea>`,{closed:!notes.review})}
       ${others.length?group('wk-hist','往期周计划',`<div class="hist">${others.map(k=>{const w=week(k);const p=planIds(k).map(todoById).filter(Boolean);const kw=weeklyFor(k);const d=p.filter(t=>t.done).length+kw.filter(x=>recOn(k,x.w.id)).length;const pt=p.length+kw.length;const [m,s]=weekDays(k);
         return `<button type="button" data-act="wk-go" data-v="${k}"><span class="w">${wkName(k)}<small>${mdShort(m)}–${mdShort(s)}</small></span><span class="g">${esc((w.goals||w.review||'').split('\n')[0]||'—')}</span><span class="s">完成 ${d}/${pt}</span></button>`}).join('')}</div>`,{closed:true,count:others.length}):''}
     </aside>
@@ -1440,8 +1523,7 @@ function promoCard(p){
   const nOpen=pi?todosOf(pi).filter(t=>!t.done).length+(pi.weekly||[]).filter(w=>!recOn(CUR_WK,w.id)).length:0;
   const addForm=pi?todoAdd(pi):`<form class="add slim" data-form="promo-add" data-paper="${esc(p.id)}">
     <input type="text" class="field" id="add-t-pr-${esc(p.id)}" name="t" placeholder="+ 添加宣传 To-Do" aria-label="新的宣传 To-Do" required>
-    <input type="date" class="field" id="add-d-pr-${esc(p.id)}" name="d" aria-label="DDL（可选）">
-    <label class="rep-l"><input type="checkbox" name="rep" id="add-r-pr-${esc(p.id)}"> 每周</label>
+    ${scheduleFields()}
     <button class="btn sm" type="submit">添加</button></form>`;
   return `<div class="it${open?' open':''}" id="promo-${esc(p.id)}" data-key="${k}">
     <div class="it-row"><button class="it-h" type="button" data-act="exp" data-id="${k}" aria-expanded="${open}"><span class="car"></span><span class="proj-id">${esc(p.id)}</span><span class="it-t" data-find>${esc(p.title)}</span><span class="tgt">${esc(st(p))}</span></button>
@@ -1579,7 +1661,7 @@ function renderConnect(){
   document.getElementById('panels').dataset.ready='';
   const busy=T.connectStage==='busy';
   document.getElementById('panels').innerHTML=`<div class="connect">
-    <div class="hero"><h2 class="umb">我的博士规划</h2><p class="umb-sub">用 GitHub 细粒度令牌连接私有仓库，继续本周的计划。</p></div>
+    <div class="hero"><h2 class="umb">我的博士规划</h2><p class="umb-sub">用 GitHub 细粒度令牌连接私有仓库，继续今天的计划。</p></div>
     <form class="box" data-form="connect" autocomplete="off" style="display:grid;gap:16px">
       <label style="display:grid;gap:9px">私有仓库名<input class="field" name="repo" placeholder="只填仓库名，不含用户名" required autocomplete="off" maxlength="100" ${busy?'disabled':''}></label>
       <label style="display:grid;gap:9px">GitHub 访问令牌<input class="field" type="password" name="token" id="cn-token" placeholder="github_pat_…" required autocomplete="off" spellcheck="false" ${busy?'disabled':''}></label>
@@ -1645,7 +1727,7 @@ function renderPanel(id){document.getElementById('p-'+id).innerHTML=PANELS[id]()
 function render(){
   if(!D)return;document.getElementById('settings-btn').hidden=false;ensurePanels();document.querySelector('.search').hidden=false;
   if(!PANELS[U.tab])U.tab='week';
-  const sig=[U.tab,U.tab==='week'?(U.week||CUR_WK):'',U.tab==='think'?U.sub:''].join('|'),snap=Motion.before(sig);
+  const sig=[U.tab,U.tab==='week'?(U.weekMode?(U.week||CUR_WK):(U.day||TODAY_ISO)):'',U.tab==='think'?U.sub:''].join('|'),snap=Motion.before(sig);
   const a=document.activeElement;const aid=a&&a.id;const key=a&&a.dataset&&a.dataset.act?[a.dataset.act,a.dataset.id||'',a.dataset.v||'']:null;
   renderTabs();
   for(const id of PANEL_IDS){const el=document.getElementById('p-'+id);el.hidden=U.tab!==id;if(id===U.tab)renderPanel(id);else T.stale[id]=true}
@@ -1825,7 +1907,7 @@ document.addEventListener('input',e=>{
   const t=e.target;if(t.tagName==='TEXTAREA')fitTA(t);
   if(t.dataset&&t.dataset.act==='letter'&&D){D.letters[+t.dataset.id]=t.value;clearTimeout(typeTimer);typeTimer=setTimeout(()=>Sync.changed('推荐信'),600);return}
   if(t.id==='inbox-text'){U.draft=t.value;saveUI();return}
-  if(t.dataset&&t.dataset.wk&&t.dataset.field&&D){ensureWeek(t.dataset.wk)[t.dataset.field]=t.value;clearTimeout(typeTimer);typeTimer=setTimeout(()=>Sync.changed('周计划'),600)}
+  if(t.dataset&&t.dataset.wk&&t.dataset.field&&D){const week=ensureWeek(t.dataset.wk),day=t.dataset.day;const notes=day?((week.days??={})[day]??={}):week;notes[t.dataset.field]=t.value;Sync.changed(day?'日计划':'周计划')}
 });
 document.addEventListener('submit',e=>{
   const f=e.target;const kind=f.dataset&&f.dataset.form;if(!kind)return;e.preventDefault();
@@ -1834,8 +1916,7 @@ document.addEventListener('submit',e=>{
   switch(kind){
     case 'connect':doConnect(v('token'),v('repo'));return;
     case 'todo-edit':saveTodoEdit(f.elements.t);return;
-    case 'todo-add':{const item=f.dataset.item;if(!v('t'))return;if(v('rep')){const it=itemById(item);if(!it)return;(it.weekly=it.weekly||[]).push({id:'w'+uid(),t:v('t'),created:TODAY_ISO});U.exp[item]=true;commit('新每周任务');refocus('add-t-'+item);return}addTodo(item,v('t'),v('d'),'');U.exp[item]=true;commit('新 To-Do');refocus('add-t-'+item);return}
-    case 'wk-quick':{if(!v('t'))return;if(v('rep')){const it=itemById(v('item'));if(!it)return;(it.weekly=it.weekly||[]).push({id:'w'+uid(),t:v('t'),created:TODAY_ISO});U.lastItem=v('item');saveUI();commit('新每周任务');refocus('wkq-t');return}addTodo(v('item'),v('t'),v('d'),f.dataset.wk);U.lastItem=v('item');saveUI();commit('周计划');refocus('wkq-t');return}
+    case 'todo-add':case 'wk-quick':{if(!v('t'))return;const item=f.dataset.item||v('item');saveScheduled(f,item,v);refocus(kind==='wk-quick'?'wkq-t':'add-t-'+item);return}
     case 'log-add':{if(!v('t'))return;addLog(f.dataset.item,v('t'),{d:v('d')||TODAY_ISO});U.exp['log:'+f.dataset.item]=true;commit('进展记录');refocus('log-t-'+f.dataset.item);return}
     case 'item-add':{const area=f.dataset.area,k=f.dataset.kind;const it={id:k==='proj'?nextProjId():'n'+uid(),area,kind:k,set:KIND_SET[k],title:v('title'),created:TODAY_ISO};
       it.st=SETS[it.set][k==='proj'?3:0];if(k==='proj'){it.target=v('sub');it.people='';it.notes=''}else it.sub=v('sub');
@@ -1848,7 +1929,7 @@ document.addEventListener('submit',e=>{
     case 'step':{const s=D.steps.find(x=>x.id===f.dataset.id);if(!s)return;s.desc=v('desc');s.items=f.elements.text.value.split('\n').map(x=>x.trim()).filter(Boolean);s.checks={};T.editBlock='';commit('退一步清单');return}
     case 'promo-add':{const pid=f.dataset.paper;const p=itemById(pid);if(!p||!v('t'))return;let pi=itemById('pr-'+pid);
       if(!pi){pi={id:'pr-'+pid,area:'expo',kind:'promo',set:'todo',title:p.title+' · 宣传',sub:'',st:'进行中',paper:pid,created:TODAY_ISO};D.items.push(pi)}
-      if(v('rep'))(pi.weekly=pi.weekly||[]).push({id:'w'+uid(),t:v('t'),created:TODAY_ISO});else addTodo(pi.id,v('t'),v('d'),'');
+      saveScheduled(f,pi.id,v);
       U.exp['promo:'+pid]=true;commit('论文宣传 To-Do');refocus('add-t-pr-'+pid);return}
     case 'student-new':{if(!v('name'))return;(D.students=D.students||[]).push({id:'st'+uid(),name:v('name'),projects:[],note:''});T.addingStudent=false;commit('学生');return}
     case 'student':{const s=(D.students||[]).find(x=>x.id===f.dataset.id);if(!s)return;s.name=v('name')||s.name;s.note=v('note');T.editStudent='';commit('学生');return}
@@ -1866,7 +1947,7 @@ document.addEventListener('click',async e=>{
   if(!/^(disconnect|import-confirm|import-cancel)$/.test(act)){if(T.confirm==='import')T.pendingImport=null;T.confirm=''}
   if(act.startsWith('selview:')){U.selView[act.slice(8)]=v;saveUI();render();return}
   switch(act){
-    case 'tab':setTab(v);window.scrollTo({top:0});return;
+    case 'tab':if(v==='week'){U.weekMode=false;U.day='';U.week=''}setTab(v);window.scrollTo({top:0});return;
     case 'sub':setTab('think',v);return;
     case 'goto':goto(b.dataset.tab,b.dataset.target,b.dataset.sub);return;
     case 'exp':{const box=b.closest('[data-key]');const body=box&&box.querySelector(':scope > .xb');if(!body)return;
@@ -1904,7 +1985,13 @@ document.addEventListener('click',async e=>{
     case 'wk-toggle':{if(inWeek(id,v))weekRemove(v,id);else weekAdd(v,id);commit('周计划');return}
     case 'wk-add':weekAdd(v,id);commit('周计划');return;
     case 'wk-remove':weekRemove(v,id);commit('周计划');return;
-    case 'wk-go':{const k=headOf(v);U.week=k===CUR_WK?'':k}saveUI();if(U.tab!=='week')U.tab='week';render();window.scrollTo({top:0});return;
+    case 'schedule':{
+      const f=b.form,field=f.elements.namedItem('scheduled');f.elements.namedItem('when').value=v;
+      for(const btn of f.querySelectorAll('[data-act="schedule"]'))btn.setAttribute('aria-pressed',btn===b?'true':'false');
+      field.hidden=field.disabled=v!=='date';field.required=v==='date';if(!field.hidden)field.focus();return}
+    case 'day-go':showDay(v);return;
+    case 'assign-day':{const t=todoById(id);if(!t)return;t.scheduled=v;delete t.weekOnly;weekAdd(planOf(v),id);commit('安排到当天');toast('已安排到 '+v);return}
+    case 'wk-go':{U.weekMode=true;const k=headOf(v);U.week=k===CUR_WK?'':k}saveUI();if(U.tab!=='week')U.tab='week';render();window.scrollTo({top:0});return;
     case 'wk-carry':{const w=ensureWeek(v);for(const tid of planIds(addWeeks(v,-1))){const t=todoById(tid);if(t&&!t.done&&!t.del&&!inWeek(tid,v))weekAdd(v,tid)}commit('周计划');toast('已移过来');return}
     case 'blk-edit':T.editBlock=id;render();{const n=document.getElementById('blk-text-'+id);if(n)n.focus()}return;
     case 'blk-cancel':T.editBlock='';render();return;
