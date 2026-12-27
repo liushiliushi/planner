@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eqZm0YlMZgpnINHd/gFGyn2EDQjvDRLLJADh4iRQd0E='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0dHTbvjY7RJPLeTBXkZ79qz9ROstyrFI61S2eiMpDQc='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-4">
+<meta name="app-build" content="planner-pages-5">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PhD Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -862,6 +862,39 @@ html[data-look] :is(.brand-sub,.tabs){color:var(--ink)}
 .look-heading .hint{margin:0}
 @media(max-width:600px){.look-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.look-art{aspect-ratio:2.25}html[data-look] body::before,html[data-look].snow-on body::before{background-position:91% center}html[data-look] .day-nav{padding:8px}html[data-look] .grp-hd{padding:7px 9px}}
 </style>
+<style>
+html:root[data-look=magic]{--wall:url('themes/magic.webp');--bg:#100f22;--surface:#242039;--panel:#15162ce0;--edge:#d8b57b62;--ink:#fff3d7;--muted:#d9cce1;--sunk:#54466270;--hair:#dcc28c30;--line:#cabc9760;--btn:#f9d597;--on-btn:#261632;--accent:#ffda8c;--accent-hi:#f6c675;--accent-soft:#e6ac4d26;--sec-c:#eec27a;--ok:#96e9cf;--glass:#151329cd;--veil:#17152bcc;--c-research:#f6d493;--c-admin:#c6b2ff}
+[data-v=magic] .look-art{background-image:url('themes/magic.webp')}
+html[data-look=magic] :is(.brand,.page-h h1,.grp-hd h2){color:#ffe2a6;text-shadow:0 1px 8px #080414}
+html[data-look=magic] .brand:before{content:"✦ ";color:var(--accent-hi)}
+html[data-look=magic] :is(input,textarea)::placeholder{color:#c7bbd1}
+html[data-look=magic] .tab-ind{background:#4c3840;border-color:#e6b6647a}
+html[data-look=magic] .grp .blank{color:var(--ink);text-shadow:0 1px 4px #070419}
+html[data-look=magic] .tabbar{background:#121428bc!important}
+html[data-look=magic] .it{box-shadow:inset 0 1px #ffecc12e,0 10px 35px #06041b40}
+@media(min-width:721px){.look-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:720px){.look-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-aspect-ratio:1/1){html[data-look=magic] body::before,html[data-look=magic].snow-on body::before{background-position:98% center}}
+.toast{width:max-content;text-align:center;line-height:1.6}
+.daily-wins{display:flex;align-items:center;gap:12px;background:linear-gradient(105deg,color-mix(in srgb,var(--accent-hi) 11%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--card-shadow)}
+.daily-wins .medal{display:grid;place-items:center;flex:none;border-radius:50%;height:42px;width:42px;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent-hi) 54%,transparent)}
+.daily-wins strong{font-size:15px;font-weight:600}.daily-wins b{font:700 23px var(--f-display);color:var(--accent);margin:0 3px}
+.daily-wins p{margin:1px 0 0;color:var(--muted);font-size:13px}
+.daily-wins .cast{margin-left:auto;display:none}
+html[data-look=magic] .daily-wins .cast{display:block;flex:none}
+html[data-look=magic] .daily-wins{background:linear-gradient(110deg,#342239f5,#191831ed);border-color:var(--edge)}
+.spark-layer{position:fixed;z-index:80;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.spark{position:absolute;display:block;transform-origin:center;will-change:transform,opacity;font:normal 18px/1 Georgia,serif;text-align:center;pointer-events:none;user-select:none}
+.spell{border:1px solid #ffdb8a;border-radius:50%;width:84px;height:84px;box-shadow:0 0 18px #ffc24e88,inset 0 0 12px #fcb44a66;color:#ffe8ac;font-size:76px;line-height:82px}
+@media(max-width:480px){.daily-wins{gap:8px;padding:10px}.daily-wins .medal{width:32px;height:32px}.daily-wins .cast{padding:6px 10px}.daily-wins p{font-size:12px}}
+.daily-wins{flex-wrap:wrap}
+.wins-copy{flex:1;min-width:0}
+.wins-more{font-size:12px;margin-left:8px}
+#wins-list{margin:0;padding:8px 0 0;list-style:none;flex-basis:100%;border-top:1px solid var(--hair);font-size:13px}
+#wins-list li{display:flex;align-items:baseline;gap:8px;overflow-wrap:anywhere;padding:3px 0}
+#wins-list li:before{content:'✓';color:var(--ok)}
+html[data-look=magic] .day-nav{width:fit-content;max-width:100%}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -1034,7 +1067,7 @@ function ulTree(list){return `<ul class="list">${list.map(n=>`<li data-find>${md
 /* ============================== state ============================== */
 let D=null;                       // synced data (lives in the private repo)
 const CFG_KEY='plan-ui.github',CACHE_KEY='plan-ui.cache',UI_KEY='plan-ui.ui',PREVIEW_KEY='plan-ui.preview';
-const U=Object.assign({tab:'week',week:'',rf:'',rsort:false,ff:'hi',tf:'ddl',cfWho:'',cfTag:'',look:'classic',theme:'system',snow:'auto',pickArea:'',paper:'C',draft:'',sub:'half'},ls.get(UI_KEY)||{});
+const U=Object.assign({tab:'week',week:'',rf:'',rsort:false,ff:'hi',tf:'ddl',cfWho:'',cfTag:'',look:'classic',effects:'on',theme:'system',snow:'auto',pickArea:'',paper:'C',draft:'',sub:'half'},ls.get(UI_KEY)||{});
 U.exp=U.exp||{};U.selView=U.selView||{};
 const T={editStudent:'',addingStudent:false,editTodo:'',ddlOpen:{},open:{},openLog:{},editBlock:'',editItem:'',adding:'',editConv:'',picker:false,confirm:'',connectErr:'',connectStage:'',stale:{}};
 const saveUI=()=>ls.set(UI_KEY,U);
@@ -1411,6 +1444,91 @@ function freshRow(c){
 const pageHead=(title,aside)=>`<div class="page-h"><h1>${title}</h1>${aside?`<div class="aside">${aside}</div>`:''}</div>`;
 
 /* ============================== panels ============================== */
+// Attribute each completion to its recorded local day, regardless of the planned date.
+function completedOn(day){
+  const tasks=liveTodos().filter(t=>t.done&&t.doneAt===day).map(t=>t.t)
+  for(const [wk,w] of Object.entries(D.weeks)){
+    for(const id of Object.keys(w.rec||{})){
+      const r=recOf(wk,id)
+      if(!r||r.d!==day)continue
+      const it=itemById(r.item)||(!r.item&&D.items.find(i=>i.weekly?.some(x=>x.id===id)))
+      if(!it||visibleItem(it))tasks.push(r.t||it?.weekly?.find(x=>x.id===id)?.t||'每周任务')
+    }
+  }
+  return tasks
+}
+const completionCount=day=>completedOn(day).length
+function praise(n){
+  if(!n)return '从一件小事开始吧。'
+  if(n===1)return '第一件完成了，开了个好头！'
+  if(n%10===0)return '今天收获满满，给自己放个小假吧。'
+  if(n%5===0)return '做得漂亮！起来伸个懒腰吧。'
+  return ['这一项也拿下了！','又前进了一步，辛苦了。','节奏不错，继续保持！','做得好，给自己点个赞！','又一件事落地了。','歇口气，喝点水吧。'][n%6]
+}
+function dailyCard(day){
+  const tasks=completedOn(day),n=tasks.length,today=day===TODAY_ISO
+  if(day>TODAY_ISO)return ''
+  return `<section class="daily-wins" aria-label="按实际完成日期统计">
+    <span class="medal" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M14 2Q15 13 26 14Q15 15 14 26Q13 15 2 14Q13 13 14 2Z" fill="currentColor" fill-opacity=".22"/><path d="M22 2v6m-3-3h6M5 20v6m-3-3h6"/></svg></span>
+    <div class="wins-copy"><strong>${today?'今天':mdShort(day)}已完成 <b>${n}</b> 项</strong>${n?`<button class="linkbtn wins-more" type="button" data-act="wins-list" aria-expanded="false" aria-controls="wins-list">明细</button>`:''}<p>${today?praise(n):n?'每一点进展都值得记住。':'这天还没有完成记录。'}</p></div>
+    <button type="button" class="cast btn sm" data-act="cast" title="点亮魔法星阵">✦ 施法</button>
+    ${n?`<ul id="wins-list" hidden>${tasks.map(text=>`<li>${esc(text)}</li>`).join('')}</ul>`:''}</section>`
+}
+const Joy=(()=>{
+  const layer=document.createElement('div')
+  layer.className='spark-layer';layer.setAttribute('aria-hidden','true');document.body.append(layer)
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const enabled=()=>U.effects!=='off'&&!reduced.matches&&!document.hidden&&typeof layer.animate==='function'
+  const styles={
+    classic:['✦✧●',['#edb34f','#699af5','#34b79b']],
+    mist:['❀❋✧',['#e79e67','#5cbaa7','#ffe1a0']],
+    paper:['✧✎✦',['#b07f36','#6b8359','#d9a365']],
+    aurora:['✧✦⋆',['#61f0db','#c4a0ff','#9ad2ff']],
+    magic:['✦✧⋆',['#ffcd65','#fff2ba','#cfacff']]
+  }
+  function sprite(x,y,text,color,size,frames,ms,ring=false){
+    if(layer.childElementCount>=110)return
+    const el=document.createElement('i')
+    el.className=ring?'spark spell':'spark';el.textContent=text
+    Object.assign(el.style,{left:x+'px',top:y+'px',color,fontSize:size+'px',textShadow:'0 0 6px '+color})
+    layer.append(el)
+    const a=el.animate(frames,{duration:ms,easing:'ease-out',fill:'forwards'})
+    a.onfinish=a.oncancel=()=>el.remove()
+  }
+  const frame=(x,y,s,a,o)=>({transform:`translate(-50%,-50%) translate(${x}px,${y}px) rotate(${a}deg) scale(${s})`,opacity:o})
+  function burst(x,y,big=false){
+    if(!enabled())return
+    const [marks,palette]=styles[U.look]||styles.classic
+    const magic=U.look==='magic',count=big?36:magic?21:16
+    if(magic)sprite(x,y,'✧',palette[0],76,[frame(0,0,.14,0,0),frame(0,0,.76,32,.96),frame(0,0,big?2.5:1.55,116,0)],big?1250:790,true)
+    for(let i=0;i<count;i++){
+      const angle=2*Math.PI*(i+Math.random())/count
+      const r=(.42+Math.random()*.58)*(big?185:104)
+      const dx=r*Math.cos(angle),dy=r*Math.sin(angle)-24
+      sprite(x,y,marks[i%marks.length],palette[i%3],10+Math.random()*14,
+        [frame(0,0,.1,0,0),frame(dx*.61,dy*.68,1,45,1),frame(dx,dy+22,.25,155,0)],670+Math.random()*500)
+    }
+  }
+  let last=0
+  document.addEventListener('pointermove',e=>{
+    if(U.look!=='magic'||e.pointerType!=='mouse'||!enabled()||e.timeStamp-last<42||e.target.closest('input,textarea,select'))return
+    last=e.timeStamp
+    sprite(e.clientX,e.clientY,'✦','#ffdc89',7+Math.random()*7,[frame(0,0,.9,0,.94),frame(Math.random()*14-7,22,0,85,0)],440)
+  },{passive:true})
+  document.addEventListener('click',e=>{
+    if(U.look==='magic'&&e.detail&&!e.target.closest('button,a,input,textarea,select,label,summary,.td,.lc'))burst(e.clientX,e.clientY)
+  })
+  function clear(){layer.replaceChildren()}
+  reduced.addEventListener('change',clear)
+  document.addEventListener('visibilitychange',clear)
+  return {burst,clear,enabled}
+})()
+function celebrate(rect){
+  const n=completionCount(TODAY_ISO)
+  Joy.burst(rect.left+rect.width/2,rect.top+rect.height/2,n%5===0)
+  toast('✦ 今天完成 '+n+' 项 · '+praise(n),true)
+}
+
 function renderWeek(){
   const daily=!U.weekMode,day=U.day||TODAY_ISO
   const wk=daily?planOf(day):headOf(U.week||CUR_WK);const W=week(wk);
@@ -1453,7 +1571,7 @@ function renderWeek(){
   const pickList=open.filter(t=>!U.pickArea||secOf(itemById(t.item).area)===U.pickArea);
   const pickLine=t=>`<div class="td"><span class="td-t">${md(t.t)}</span>${itemChip(itemById(t.item))}${dueBadge(t)}<button class="btn ghost sm" type="button" data-act="wk-add" data-id="${esc(t.id)}" data-v="${wk}">加入</button></div>`;
   const upcoming=liveTodos().filter(t=>!t.done&&t.ddl&&daysTo(t.ddl)<=14&&!inWeek(t.id,wk)).sort((a,b)=>a.ddl<b.ddl?-1:1);
-  const doneThisWeek=[...liveTodos().filter(t=>t.done&&t.doneAt&&t.doneAt>=mon&&t.doneAt<=sun),...doneW.map(x=>({t:x.w.t,doneAt:recOf(wk,x.w.id).d||mon,item:x.iid}))];
+  const doneThisWeek=[...liveTodos().filter(t=>t.done&&t.doneAt&&t.doneAt>=mon&&t.doneAt<=sun),...fullWeekly.filter(x=>recOn(wk,x.w.id)).map(x=>({t:x.w.t,doneAt:recOf(wk,x.w.id).d||mon,item:x.iid}))];
   const logsThisWeek=D.logs.filter(l=>!l.auto&&l.d>=mon&&l.d<=sun&&visibleItem(itemById(l.item)));
   const others=Object.keys(D.weeks).filter(k=>k!==wk&&!HEAD[k]).sort().reverse();
   const quick=`<form class="add slim" data-form="wk-quick" data-wk="${wk}">
@@ -1476,9 +1594,10 @@ function renderWeek(){
   </div>
   <div class="wkgrid">
     <div class="stack">
+      ${daily?dailyCard(day):''}
       <textarea class="field goal" id="wk-goals" data-wk="${wk}" data-day="${daily?day:''}" data-field="goals" placeholder="${daily?'这天最重要的事…':'这周最重要的事…'}" rows="2" aria-label="${daily?'当天目标':'这周目标'}">${esc(notes.goals||'')}</textarea>
       <div class="plan-sum">
-        <div class="meter"><span>${daily?'当天':'本周'}完成 ${done}/${total}</span><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div></div>
+        <div class="meter"><span>${daily?'当天计划':'本周计划'} ${done}/${total}</span><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div></div>
         ${!daily&&carry.length?`<button class="linkbtn" type="button" data-act="wk-carry" data-v="${wk}" title="只挪普通待办（还是同一条，不会新建）；每周任务本来就会自动出现">把上周没完成的 ${carry.length} 项移过来</button>`:''}
       </div>
       <div class="plan">${planHtml||(daily?'<p class="blank">当天还没有计划。</p>':'<p class="blank">这周还没有计划。</p>')}</div>
@@ -1665,18 +1784,19 @@ const THINK={
       <form class="add slim" data-form="absorb"><input type="text" class="field" id="absorb-t" name="t" placeholder="+ 新的想法" required aria-label="新的想法"><button class="btn sm" type="submit">添加</button></form></div>`,{closed:true,count:D.absorb.filter(x=>!x.done).length,hide:'w:absorb'})}`}
 };
 
-const looks=[['classic','默认'],['mist','山岚晨雾'],['paper','极简学术'],['aurora','极光星夜']]
+const looks=[['classic','默认'],['mist','山岚晨雾'],['paper','极简学术'],['aurora','极光星夜'],['magic','魔法学院']]
 const appearanceKey='planner.appearance.v1'
 function loadAppearance(){
   try{
     const value=JSON.parse(localStorage.getItem(appearanceKey))
     if(looks.some(([id])=>id===value?.look))U.look=value.look
     if(['system','light','dark'].includes(value?.theme))U.theme=value.theme
+    if(value?.effects==='off')U.effects='off'
     if(['auto','on','heavy','off'].includes(value?.snow))U.snow=value.snow
   }catch{}
 }
 function saveAppearance(){
-  try{localStorage.setItem(appearanceKey,JSON.stringify({look:U.look,theme:U.theme,snow:U.snow}))}catch{toast('浏览器禁止保存偏好，本次选择仅在当前页面生效')}
+  try{localStorage.setItem(appearanceKey,JSON.stringify({look:U.look,theme:U.theme,snow:U.snow,effects:U.effects}))}catch{toast('浏览器禁止保存偏好，本次选择仅在当前页面生效')}
 }
 function lookChooser(){
   return `<div class="look-grid" role="group" aria-label="背景主题">${looks.map(([id,label])=>`<button type="button" class="look-tile" data-act="look" data-v="${id}" aria-pressed="${U.look===id}"><span class="look-art" aria-hidden="true"></span><span class="look-name">${label}</span></button>`).join('')}</div>`
@@ -1699,6 +1819,8 @@ function renderSettings(){
     </div></section>
   <section class="box"><div class="look-heading"><h2 class="h-sm">外观</h2><span class="hint">主题仅保存在本浏览器</span></div>${lookChooser()}
     <div class="sub-opt" id="classic-mode" ${U.look==='classic'?'':'hidden'}><span class="small muted">明暗模式</span>${filterChips('theme',U.theme,[['system','跟随系统'],['light','浅色'],['dark','深色']])}</div>
+    <div class="sub-opt"><span class="small muted">完成特效与魔法互动</span>${filterChips('effects',U.effects,[['on','开启'],['off','关闭']])}</div>
+    <p class="hint">魔法学院里可以移动鼠标留下星光，点击空白处或「施法」点亮星阵。系统开启减弱动态效果时只显示文字鼓励。</p>
     <div class="sub-opt"><span class="small muted">节日氛围</span>${filterChips('snow',U.snow||'auto',[['auto','圣诞季自动'],['on','丰沛飘雪'],['heavy','漫天大雪'],['off','关闭']])}</div></section>
   <p class="hint">版本 ${esc(BUILD)}</p>
   <section class="box" id="settings-hidden"><h2 class="h-sm">已删除的窗口</h2>
@@ -1934,7 +2056,7 @@ function applyTheme(){
   const r=document.documentElement
   if(U.look==='classic')delete r.dataset.look
   else r.dataset.look=U.look
-  const mode=U.look==='classic'?U.theme:U.look==='aurora'?'dark':'light'
+  const mode=U.look==='classic'?U.theme:['aurora','magic'].includes(U.look)?'dark':'light'
   if(mode==='system')delete r.dataset.theme
   else r.dataset.theme=mode
   Snow.retheme()
@@ -1942,7 +2064,7 @@ function applyTheme(){
 function selectLook(id){
   const selected=looks.find(([key])=>key===id)
   if(!selected||U.look===id)return
-  U.look=id;saveAppearance();applyTheme();Snow.sync()
+  Joy.clear();U.look=id;saveAppearance();applyTheme();Snow.sync()
   document.querySelectorAll('[data-act="look"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===id)))
   const label=document.getElementById('active-look');if(label)label.textContent=selected[1]
   const mode=document.getElementById('classic-mode');if(mode)mode.hidden=id!=='classic'
@@ -1953,14 +2075,18 @@ function readFile(input){return new Promise((res,rej)=>{const f=input.files&&inp
 /* ============================== events ============================== */
 document.addEventListener('change',async e=>{
   const t=e.target,act=t.dataset&&t.dataset.act,id=t.dataset&&t.dataset.id;if(!act||!D&&act!=='seed-file')return;
+  const completion=act==='done'||act==='rec'
+  if(completion)refreshDate(false)
+  const start=completion&&t.checked?t.getBoundingClientRect():null
+  if(completion&&!t.checked){Joy.clear();toast('已取消完成')}
   if(t.type==='checkbox'&&/^(done|rec|check|absorb)$/.test(act)){const row=t.closest('.td,.lc');if(row)row.classList.toggle('done',t.checked);
     if(t.checked&&Motion.ok()){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}}
   switch(act){
     case 'st':{const it=itemById(id);if(!it)return;const old=st(it);it.st=t.value;addLog(it.id,`状态：${old} → ${t.value}`,{auto:true});commit('状态');return}
     case 'rec':{const w=ensureWeek(t.dataset.v);const it=itemById(t.dataset.item);const wt=it&&(it.weekly||[]).find(x=>x.id===id);
-      if(t.checked){snapshot();w.rec[id]=wt?{d:TODAY_ISO,t:wt.t,item:it.id}:TODAY_ISO;if(wt)addLog(it.id,'每周：'+wt.t,{auto:true,rec:id,wk:t.dataset.v});commitSoon('每周任务');toast('已完成',true)}
+      if(t.checked){snapshot();w.rec[id]=wt?{d:TODAY_ISO,t:wt.t,item:it.id}:TODAY_ISO;if(wt)addLog(it.id,'每周：'+wt.t,{auto:true,rec:id,wk:t.dataset.v});commitSoon('每周任务');celebrate(start)}
       else{if(!wt)snapshot();delete w.rec[id];D.logs=D.logs.filter(l=>!(l.rec===id&&l.wk===t.dataset.v));commitSoon('每周任务');if(!wt)toast('这个每周任务已删除，这条完成记录也移除了',true)}return}
-    case 'done':if(t.checked){snapshot();setDone(id,true);commitSoon('完成 To-Do');toast('已完成',true)}else{setDone(id,false);commitSoon('取消完成')}return;
+    case 'done':if(t.checked){snapshot();setDone(id,true);commitSoon('完成 To-Do');celebrate(start)}else{setDone(id,false);commitSoon('取消完成')}return;
     case 'ddl':{const td=todoById(id);if(td){td.ddl=t.value;delete T.ddlOpen[id];commit('DDL')}return}
     case 'check':D.checks[id]=t.checked;if(!t.checked)delete D.checks[id];commitSoon('勾选');return;
     case 'absorb':{const x=D.absorb.find(a=>a.id===id);if(x){x.done=t.checked;commitSoon('待吸收')}return}
@@ -2022,6 +2148,14 @@ document.addEventListener('click',async e=>{
     case 'exp':{const box=b.closest('[data-key]');const body=box&&box.querySelector(':scope > .xb');if(!body)return;
       const open=body.hidden||body.dataset.closing==='1';box.classList.toggle('open',open);b.setAttribute('aria-expanded',open);U.exp[box.dataset.key]=open;saveUI();Motion.slide(body,open);return}
     case 'sel':{const it=itemById(id);if(!it)return;it.sel=!it.sel;commit(it.sel?'标为 Selected':'取消 Selected');return}
+    case 'wins-list':{
+      const list=document.getElementById('wins-list');list.hidden=!list.hidden
+      b.setAttribute('aria-expanded',String(!list.hidden));b.textContent=list.hidden?'明细':'收起';return}
+    case 'cast':{
+      if(!Joy.enabled()){toast('✦ '+praise(completionCount(TODAY_ISO)));return}
+      const rect=b.closest('.daily-wins').getBoundingClientRect()
+      Joy.burst(rect.left+rect.width/2,rect.top+rect.height/2,true);return}
+    case 'effects':U.effects=v;Joy.clear();saveAppearance();render();return
     case 'look':selectLook(v);return;
     case 'theme':U.theme=v;saveAppearance();applyTheme();render();return;
     case 'snow':U.snow=v;saveAppearance();Snow.sync();render();return;
@@ -2034,7 +2168,7 @@ document.addEventListener('click',async e=>{
     /* the new date field sits with the row's other actions: where those open from ⋯ (phones), the re-render closed
        them, so open them again or the field stays hidden and the picker cannot open */
     case 'ddl-open':{T.ddlOpen[id]=true;render();const n=document.getElementById('dd-'+v+'-'+id);if(n){const row=n.closest('.td');if(row&&!n.offsetParent)row.classList.add('show-act');n.focus();try{n.showPicker()}catch(err){}}return}
-    case 'undo':if(undoSnap){D=adopt(undoSnap);undoSnap=null;document.getElementById('toast').hidden=true;commit('撤销');toast('已撤销')}return;
+    case 'undo':if(undoSnap){Joy.clear();D=adopt(undoSnap);undoSnap=null;document.getElementById('toast').hidden=true;commit('撤销');toast('已撤销')}return;
     case 'hide':snapshot();D.hidden=D.hidden||{};D.hidden[id]=v||id;commit('删除窗口');toast('已删除，可在设置里恢复',true);return;
     case 'wkly-skip':{snapshot();const w=ensureWeek(v);w.skip=w.skip||{};w.skip[id]=true;delete w.focus[id];commit('这周跳过');toast('这周跳过了，其他周照常',true);return}
     case 'wkly-unskip':{const w=ensureWeek(v);if(w.skip)delete w.skip[id];commit('恢复这周');toast('已恢复');return}
