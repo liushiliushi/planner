@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X0DhPTwuiRQURCk+7cYltF4QTB9BTxeeJEJy4+kH4mY='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2lYRpm7LTb7X5HY3vadK3MMucwEYRcYR/BCdgDTCIco='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-1">
+<meta name="app-build" content="planner-pages-2">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PhD Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -843,11 +843,11 @@ html.snow-on.xmas .snow-tog{color:var(--c-exp);background:color-mix(in srgb,var(
 'use strict';
 
 /* ============================== constants ============================== */
-const TABS=[['week','本周'],['research','科研'],['exp','经历'],['admin','杂事'],['dim','维度'],['think','思考'],['tl','时间线']];
+const TABS=[['week','本周'],['research','科研'],['admin','杂事'],['think','思考'],['tl','时间线']];
 const TABNAME=Object.fromEntries(TABS);
 const AREAS=['research','exp','admin','career','profile','step'];
 const AREANAME={research:'科研',exp:'经历',intern:'经历',visit:'经历',career:'维度',profile:'维度',expo:'维度',net:'维度',talk:'维度',service:'维度',admin:'杂事',step:'思考'};
-const SECTIONS=[['research','科研'],['exp','经历'],['admin','杂事'],['dim','维度'],['think','思考']];
+const SECTIONS=[['research','科研'],['admin','杂事'],['think','思考']];
 const secOf=a=>({research:'research',exp:'exp',intern:'exp',visit:'exp',admin:'admin',net:'dim',talk:'dim',service:'dim',career:'dim',profile:'dim',expo:'dim'})[a]||'think';
 const SECNAME=Object.fromEntries(SECTIONS);
 /* Lead projects always read A, B, C… and come before everything else in their section; other items keep their order */
@@ -1005,7 +1005,9 @@ function reindex(){PLAN_CACHE={};setSpans(D.weeks);paintToday();
 const itemById=id=>IX.items.get(id);
 const todoById=id=>IX.todos.get(id);
 const todosOf=it=>IX.byItem.get(it.id)||[];
-const liveTodos=()=>D.todos.filter(t=>!t.del&&IX.items.has(t.item));
+// Filter views only. Keep all sections in the saved data and backups.
+const visibleItem=it=>!!it&&!!SECNAME[secOf(it.area)];
+const liveTodos=()=>D.todos.filter(t=>!t.del&&visibleItem(itemById(t.item)));
 const label=it=>it.kind==='proj'?it.id+' · '+it.title:it.kind==='promo'?((itemById(it.paper)||{}).title||it.title)+' · 宣传':it.title;
 const pri=it=>it.pri||'';
 const st=it=>it.st||SETS[it.set||KIND_SET[it.kind]||'todo'][0];
@@ -1017,7 +1019,7 @@ let PLAN_CACHE={};
 function planIds(wk){if(PLAN_CACHE[wk])return PLAN_CACHE[wk];
   const W=week(wk);const [mon,sun]=weekRange(wk);const skip=W.skip||{};
   const auto=liveTodos().filter(t=>t.ddl&&!skip[t.id]&&((t.ddl>=mon&&t.ddl<=sun)||(wk===CUR_WK&&t.ddl<mon&&!t.done))).sort((a,b)=>a.ddl<b.ddl?-1:1).map(t=>t.id);
-  const ids=[...(W.plan||[]).filter(id=>!skip[id]),...auto];return PLAN_CACHE[wk]=[...new Set(ids)]}
+  const ids=[...(W.plan||[]).filter(id=>!skip[id]&&visibleItem(itemById(todoById(id)?.item))),...auto];return PLAN_CACHE[wk]=[...new Set(ids)]}
 const inWeek=(id,wk)=>planIds(wk).includes(id);
 function weekAdd(wk,id){const w=ensureWeek(wk);w.skip=w.skip||{};delete w.skip[id];if(!w.plan.includes(id))w.plan.push(id)}
 function weekRemove(wk,id){const w=ensureWeek(wk);w.plan=w.plan.filter(x=>x!==id);delete w.focus[id];const t=todoById(id);if(t&&t.ddl){w.skip=w.skip||{};w.skip[id]=true}}
@@ -1166,7 +1168,7 @@ const skipOn=(wk,id)=>!!(D.weeks[wk]&&D.weeks[wk].skip&&D.weeks[wk].skip[id]);
 const weeklyFor=(wk,all)=>{const end=weekRange(wk)[1];const seen=new Set();
   const out=D.items.flatMap(it=>(it.weekly||[]).filter(w=>recOn(wk,w.id)||(!w.created||w.created<=end)&&(all||!skipOn(wk,w.id))).map(w=>{seen.add(w.id);const r=recOf(wk,w.id);return {it,iid:it.id,w:r&&r.t?Object.assign({},w,{t:r.t}):w}}));
   for(const id of Object.keys((D.weeks[wk]&&D.weeks[wk].rec)||{})){const r=recOf(wk,id);if(!seen.has(id)&&r.t)out.push({it:itemById(r.item),iid:r.item||'',w:{id,t:r.t,gone:true}})}
-  return out};
+  return out.filter(x=>!x.it||visibleItem(x.it))};
 function weeklyLine(it,w,ctx,o={}){const wk=o.wk||CUR_WK;const on=recOn(wk,w.id);const sk=!on&&skipOn(wk,w.id);const cid=`wr-${ctx}-${w.id}`;const foc=o.focus&&isFocus(wk,w.id);const iid=it?it.id:'';
   const rec=!!o.wk&&on;  // a ticked line in the week plan is that week's record: editing it changes only that week
   const acts=`${o.focus&&!foc&&!on?focBtn(w.id,wk,false):''}${on||sk?'':`<button type="button" class="wkb" data-act="wkly-skip" data-id="${esc(w.id)}" data-v="${wk}" title="只是这周不做，之前和之后的周照常出现">这周跳过</button>`}${w.gone?'':`<button type="button" class="wkb" data-act="to-once" data-id="${esc(w.id)}" data-item="${esc(iid)}" title="改成一次性 To-Do（放进本周）">改为一次</button>`}${o.noDel||w.gone?'':`<button class="x" type="button" data-act="wkly-del" data-id="${esc(w.id)}" data-item="${esc(iid)}" aria-label="删除每周任务：${esc(w.t)}">×</button>`}`;
@@ -1311,10 +1313,8 @@ function renderWeek(){
   const skippedW=weeklyFor(wk,true).filter(x=>skipOn(wk,x.w.id));
   const done=plan.filter(t=>t.done).length+doneW.length,total=plan.length+allW.length;
   const openPlan=plan.filter(t=>!t.done),donePlan=plan.filter(t=>t.done);
-  /* three cards (2026-11-30, user: the week plan is 科研, 经历 and one card for the rest): 杂事, 维度 and 思考 share
-     「其他」, their groups in tab order (lines of deleted items last); the tabs themselves stay as they are */
-  const CARDS=[['research','科研'],['exp','经历'],['rest','其他']];
-  const cardOf=it=>{const s=it&&secOf(it.area);return s==='research'||s==='exp'?s:'rest'};
+  const CARDS=[['research','科研'],['rest','其他']];
+  const cardOf=it=>{const s=it&&secOf(it.area);return s==='research'?s:'rest'};
   const SEC_I=Object.fromEntries(SECTIONS.map(([s],i)=>[s,i]));const secRank=it=>it?SEC_I[secOf(it.area)]:SECTIONS.length;
   const byArea={};const slot=(it,iid)=>{const a=cardOf(it);const A=byArea[a]=byArea[a]||{};return A[iid]=A[iid]||{w:[],t:[]}};
   for(const x of allW)slot(x.it,x.iid).w.push(x.w);
@@ -1342,7 +1342,7 @@ function renderWeek(){
   const pickLine=t=>`<div class="td"><span class="td-t">${md(t.t)}</span>${itemChip(itemById(t.item))}${dueBadge(t)}<button class="btn ghost sm" type="button" data-act="wk-add" data-id="${esc(t.id)}" data-v="${wk}">加入</button></div>`;
   const upcoming=liveTodos().filter(t=>!t.done&&t.ddl&&daysTo(t.ddl)<=14&&!inWeek(t.id,wk)).sort((a,b)=>a.ddl<b.ddl?-1:1);
   const doneThisWeek=[...liveTodos().filter(t=>t.done&&t.doneAt&&t.doneAt>=mon&&t.doneAt<=sun),...doneW.map(x=>({t:x.w.t,doneAt:recOf(wk,x.w.id).d||mon,item:x.iid}))];
-  const logsThisWeek=D.logs.filter(l=>!l.auto&&l.d>=mon&&l.d<=sun&&itemById(l.item));
+  const logsThisWeek=D.logs.filter(l=>!l.auto&&l.d>=mon&&l.d<=sun&&visibleItem(itemById(l.item)));
   const others=Object.keys(D.weeks).filter(k=>k!==wk&&!HEAD[k]).sort().reverse();
   const quick=`<form class="add slim" data-form="wk-quick" data-wk="${wk}">
       <select class="field" id="wkq-item" name="item" aria-label="属于哪个条目">${SECTIONS.map(([a,nm])=>{const its=secItems(a);return its.length?`<optgroup label="${nm}">${its.map(it=>`<option value="${esc(it.id)}"${it.id===U.lastItem?' selected':''}>${esc(label(it))}</option>`).join('')}</optgroup>`:''}).join('')}</select>
@@ -1614,7 +1614,7 @@ async function doConnect(token,repo){
 }
 
 /* ============================== app shell ============================== */
-const PANELS={week:renderWeek,tl:renderTimeline,research:renderResearch,exp:renderExp,dim:renderDim,admin:renderAdmin,think:renderThink,settings:renderSettings};
+const PANELS={week:renderWeek,tl:renderTimeline,research:renderResearch,admin:renderAdmin,think:renderThink,settings:renderSettings};
 const PANEL_IDS=Object.keys(PANELS);
 function renderTabs(){
   document.documentElement.dataset.sec=U.tab||'week';
@@ -1749,7 +1749,7 @@ const Motion=(()=>{
     const a=el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.97)'}],{duration:260,easing:OUT,fill:'forwards'});
     a.onfinish=()=>el.remove()}
   /* a new page comes in from the side its tab (or week) is on, like the tab pill moving there */
-  const ORDER=['week','research','exp','admin','dim','think','tl','settings'];
+  const ORDER=[...TABS.map(([id])=>id),'settings'];
   function enter(panel,prev,sig){
     const [pt,pw]=prev.split('|'),[t,w]=sig.split('|');let dx=0;
     if(pt===t&&t==='week'&&pw!==w)dx=w>pw?28:-28;
