@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GfFFIbFWfLOBygHpkcEnfBn/AfjSGruH30Q+0Y9XSeM='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-21JTOTAQhxolweewQqI0DVSMBfo6JyM9UDSqifpLQuM='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-7">
+<meta name="app-build" content="planner-pages-8">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PhD Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -405,13 +405,13 @@ textarea.goal{font-size:15px;min-height:0}
 .plan{display:grid;gap:14px}
 .plan-sum{display:grid;gap:6px}
 .wk-area{--c:var(--c-think);gap:0;padding:14px 18px 8px}
-.wk-area[data-c="research"]{--c:var(--c-research)} .wk-area[data-c="exp"]{--c:var(--c-exp)} .wk-area[data-c="rest"]{--c:var(--c-rest)}
+.wk-area[data-c="research"]{--c:var(--c-research)} .wk-area[data-c="intern"]{--c:var(--c-exp)} .wk-area[data-c="rest"]{--c:var(--c-rest)}
 .wk-area-h{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid var(--c)}
 .wk-area-h h2{font:600 18px/1.2 var(--f-display);margin:0;color:var(--c)}
 .wk-area-h .cnt{margin-left:auto;font:500 12.5px var(--f-mono);color:var(--muted)}
 .dot{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
 .quick-box{padding:10px 14px}
-#tab-research[aria-selected="true"]{border-bottom-color:var(--c-research)} #tab-exp[aria-selected="true"]{border-bottom-color:var(--c-exp)}
+#tab-research[aria-selected="true"]{border-bottom-color:var(--c-research)} #tab-intern[aria-selected="true"]{border-bottom-color:var(--c-exp)}
 #tab-dim[aria-selected="true"]{border-bottom-color:var(--c-dim)} #tab-admin[aria-selected="true"]{border-bottom-color:var(--c-admin)} #tab-think[aria-selected="true"]{border-bottom-color:var(--c-think)}
 @media (max-width:560px){.wk-area{padding:12px 12px 6px}.wk-it .todos{padding-left:6px}}
 .tag.rep{color:var(--accent);background:var(--accent-soft)}
@@ -717,7 +717,7 @@ html{-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{background:transparent}
 html[data-sec="research"]{--sec-c:var(--c-research)}
-html[data-sec="exp"]{--sec-c:var(--c-exp)}
+html[data-sec="intern"]{--sec-c:var(--c-exp)}
 html[data-sec="admin"]{--sec-c:var(--c-admin)}
 html[data-sec="dim"]{--sec-c:var(--c-dim)}
 html[data-sec="week"],html[data-sec="think"],html[data-sec="tl"],html[data-sec="settings"]{--sec-c:var(--accent-hi)}
@@ -917,6 +917,9 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 .sorting .td.ln.drop-before:after{top:-1px}
 .sorting .td.ln.drop-after:after{bottom:-1px}
 </style>
+<style>
+@media(max-width:430px){.tabs .tab{padding-inline:clamp(6px,calc((100vw - 240px)/12),13px)}}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -951,16 +954,18 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 'use strict';
 
 /* ============================== constants ============================== */
-const TABS=[['week','本天'],['research','科研'],['admin','杂事'],['think','思考'],['tl','时间线']];
+const TABS=[['week','本天'],['research','科研'],['intern','实习'],['admin','杂事'],['think','思考'],['tl','时间线']];
 const TABNAME=Object.fromEntries(TABS);
 const AREAS=['research','exp','admin','career','profile','step'];
-const AREANAME={research:'科研',exp:'经历',intern:'经历',visit:'经历',career:'维度',profile:'维度',expo:'维度',net:'维度',talk:'维度',service:'维度',admin:'杂事',step:'思考'};
-const SECTIONS=[['research','科研'],['admin','杂事'],['think','思考']];
-const secOf=a=>({research:'research',exp:'exp',intern:'exp',visit:'exp',admin:'admin',net:'dim',talk:'dim',service:'dim',career:'dim',profile:'dim',expo:'dim'})[a]||'think';
+const AREANAME={research:'科研',exp:'经历',intern:'实习',visit:'经历',career:'维度',profile:'维度',expo:'维度',net:'维度',talk:'维度',service:'维度',admin:'杂事',step:'思考'};
+const SECTIONS=[['research','科研'],['intern','实习'],['admin','杂事'],['think','思考']];
+const secOf=a=>({research:'research',exp:'exp',intern:'intern',visit:'exp',admin:'admin',net:'dim',talk:'dim',service:'dim',career:'dim',profile:'dim',expo:'dim'})[a]||'think';
+// Keep the original data format. Only internships belong to the new tab.
+const itemSection=it=>it.area==='exp'&&it.kind==='intern'?'intern':secOf(it.area);
 const SECNAME=Object.fromEntries(SECTIONS);
 /* Lead projects always read A, B, C… and come before everything else in their section; other items keep their order */
 const byProj=(a,b)=>{const p=a.kind==='proj',q=b.kind==='proj';return p!==q?(p?-1:1):p?a.id.length-b.id.length||(a.id<b.id?-1:a.id>b.id?1:0):0};
-const secItems=sec=>D.items.filter(x=>secOf(x.area)===sec).sort(byProj);
+const secItems=sec=>D.items.filter(x=>itemSection(x)===sec).sort(byProj);
 const PRI=[['P0','P0 紧急'],['P1','P1 重要'],['P2','P2 推进'],['P3','P3 有空'],['','— 未设']];
 const PRANK={P0:0,P1:1,P2:2,P3:3,'':4};
 const SETS={
@@ -1114,7 +1119,7 @@ const itemById=id=>IX.items.get(id);
 const todoById=id=>IX.todos.get(id);
 const todosOf=it=>IX.byItem.get(it.id)||[];
 // Filter views only. Keep all sections in the saved data and backups.
-const visibleItem=it=>!!it&&!!SECNAME[secOf(it.area)];
+const visibleItem=it=>!!it&&!!SECNAME[itemSection(it)];
 const liveTodos=()=>D.todos.filter(t=>!t.del&&visibleItem(itemById(t.item)));
 const label=it=>it.kind==='proj'?it.id+' · '+it.title:it.kind==='promo'?((itemById(it.paper)||{}).title||it.title)+' · 宣传':it.title;
 const pri=it=>it.pri||'';
@@ -1234,7 +1239,7 @@ function nextProjId(){for(let c=65;c<91;c++){const id=String.fromCharCode(c);if(
 const isHidden=k=>!!(D.hidden&&D.hidden[k]);
 const isOpen=(k,def)=>k in U.exp?!!U.exp[k]:!!def;
 const hasContent=h=>/<(input|textarea|select|button)\b/.test(h)||h.replace(/<[^>]+>/g,'').trim()!=='';
-const AREA_TAB={research:['research',''],exp:['exp',''],intern:['exp',''],visit:['exp',''],admin:['admin',''],career:['dim',''],profile:['dim',''],expo:['dim',''],net:['dim',''],talk:['dim',''],service:['dim',''],step:['think','full']};
+const AREA_TAB={research:['research',''],exp:['exp',''],intern:['intern',''],visit:['exp',''],admin:['admin',''],career:['dim',''],profile:['dim',''],expo:['dim',''],net:['dim',''],talk:['dim',''],service:['dim',''],step:['think','full']};
 const plain=s=>String(s||'').replace(/\*\*/g,'');
 const ST_TONE={Pushing:'active','进行中':'active','参与中':'active','合作中':'active',Submitting:'hot','In submission':'hot','面试中':'hot','申请中':'hot','已投递':'hot','已提交':'hot',Maintaining:'good',Offer:'good','已确定':'good','有结果':'good','完成':'good',Done:'good','保持联系':'good',Starting:'prep','准备中':'prep','联系中':'prep','聊过':'prep'};
 function stSel(it){const v=st(it);const opts=SETS[setOf(it)];return `<select class="pill st" data-tone="${ST_TONE[v]||'mute'}" data-act="st" data-id="${esc(it.id)}" aria-label="状态：${esc(it.title)}">${(opts.includes(v)?opts:[v,...opts]).map(k=>`<option${k===v?' selected':''}>${esc(k)}</option>`).join('')}</select>`}
@@ -1313,7 +1318,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDat
 function saveScheduled(f,item,v){
   refreshDate(false)
   const it=itemById(item)
-  if(!it){toast('请先在科研或杂事中添加一个项目');return}
+  if(!it){toast('请先在科研、实习或杂事中添加一个项目');return}
   const when=v('when'),day=when==='today'?TODAY_ISO:when==='week'?'':v('scheduled')
   if(day&&(!DAY_RE.test(day)||day<'1000-01-01')){toast('请选择有效的计划日期');return}
   const wk=day?planOf(day):CUR_WK
@@ -1565,9 +1570,9 @@ function renderWeek(){
   const skippedW=weeklyFor(wk,true).filter(repeatsHere).filter(x=>skipOn(wk,x.w.id));
   const done=plan.filter(t=>t.done).length+doneW.length,total=plan.length+allW.length;
   const openPlan=plan.filter(t=>!t.done),donePlan=plan.filter(t=>t.done);
-  const CARDS=[['research','科研'],['rest','其他']];
-  const cardOf=it=>{const s=it&&secOf(it.area);return s==='research'?s:'rest'};
-  const SEC_I=Object.fromEntries(SECTIONS.map(([s],i)=>[s,i]));const secRank=it=>it?SEC_I[secOf(it.area)]:SECTIONS.length;
+  const CARDS=[['research','科研'],['intern','实习'],['rest','其他']];
+  const cardOf=it=>{const s=it&&itemSection(it);return s==='research'||s==='intern'?s:'rest'};
+  const SEC_I=Object.fromEntries(SECTIONS.map(([s],i)=>[s,i]));const secRank=it=>it?SEC_I[itemSection(it)]:SECTIONS.length;
   const byArea={};const slot=(it,iid)=>{const a=cardOf(it);const A=byArea[a]=byArea[a]||{};return A[iid]=A[iid]||{w:[],t:[]}};
   for(const x of allW)slot(x.it,x.iid).w.push(x.w);
   for(const t of plan)slot(itemById(t.item),t.item).t.push(t);
@@ -1585,19 +1590,19 @@ function renderWeek(){
     let mod='';
     return `<section class="box wk-area" data-c="${a}"><div class="wk-area-h"><span class="dot" aria-hidden="true"></span><h2>${nm}</h2><span class="cnt">${dn}/${tot}</span></div><div class="wk-prog" aria-hidden="true"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div>${
     groups.filter(x=>!part.includes(x)).map(([iid,g])=>{const it=itemById(iid);const [tab,sub]=it?tabFor(it):['week',''];
-      const m=a==='rest'?(it?secOf(it.area):'gone'):'';const lab=m&&m!==mod?`<h3 class="wk-mod" data-c="${m}"><span class="dot" aria-hidden="true"></span>${m==='gone'?'已删除':SECNAME[m]}</h3>`:'';mod=m;
+      const m=a==='rest'?(it?itemSection(it):'gone'):'';const lab=m&&m!==mod?`<h3 class="wk-mod" data-c="${m}"><span class="dot" aria-hidden="true"></span>${m==='gone'?'已删除':SECNAME[m]}</h3>`:'';mod=m;
       return `${lab}<div class="wk-it">${it?`<button class="wk-it-h" type="button" data-act="goto" data-tab="${tab}" data-sub="${sub}" data-target="it-${esc(it.id)}">${it.kind==='proj'?`<span class="proj-id">${esc(it.id)}</span>`:''}<span>${esc(it.kind==='promo'?label(it):it.title)}</span></button>`:'<span class="wk-it-h">已删除的条目</span>'}<div class="todos">${[false,true].map(fin=>lines(it,g,fin)).join('')}</div></div>`}).join('')}${
     part.length?`<div class="wk-it wk-part"><button class="wk-it-h" type="button" data-act="goto" data-tab="research" data-sub="" data-target="r-collab"><span>Participate Project</span></button><div class="todos">${[false,true].map(fin=>focusFirst(part.flatMap(([iid,g])=>entries(itemById(iid),g,fin,true)))).join('')}</div></div>`:''}</section>`}).join('');
   const prev=addWeeks(wk,-1);const carry=planIds(prev).map(todoById).filter(t=>t&&!t.done&&!t.del&&!inWeek(t.id,wk));
   const open=liveTodos().filter(t=>!t.done&&!inWeek(t.id,wk));
-  const pickList=open.filter(t=>!U.pickArea||secOf(itemById(t.item).area)===U.pickArea);
+  const pickList=open.filter(t=>!U.pickArea||itemSection(itemById(t.item))===U.pickArea);
   const pickLine=t=>`<div class="td"><span class="td-t">${md(t.t)}</span>${itemChip(itemById(t.item))}${dueBadge(t)}<button class="btn ghost sm" type="button" data-act="wk-add" data-id="${esc(t.id)}" data-v="${wk}">加入</button></div>`;
   const upcoming=liveTodos().filter(t=>!t.done&&t.ddl&&daysTo(t.ddl)<=14&&!inWeek(t.id,wk)).sort((a,b)=>a.ddl<b.ddl?-1:1);
   const doneThisWeek=[...liveTodos().filter(t=>t.done&&t.doneAt&&t.doneAt>=mon&&t.doneAt<=sun),...fullWeekly.filter(x=>recOn(wk,x.w.id)).map(x=>({t:x.w.t,doneAt:recOf(wk,x.w.id).d||mon,item:x.iid}))];
   const logsThisWeek=D.logs.filter(l=>!l.auto&&l.d>=mon&&l.d<=sun&&visibleItem(itemById(l.item)));
   const others=Object.keys(D.weeks).filter(k=>k!==wk&&!HEAD[k]).sort().reverse();
   const quick=`<form class="add slim" data-form="wk-quick" data-wk="${wk}">
-      <select class="field" id="wkq-item" name="item" required aria-label="属于哪个条目">${D.items.some(visibleItem)?'':'<option value="">请先在科研或杂事中添加项目</option>'}${SECTIONS.map(([a,nm])=>{const its=secItems(a);return its.length?`<optgroup label="${nm}">${its.map(it=>`<option value="${esc(it.id)}"${it.id===U.lastItem?' selected':''}>${esc(label(it))}</option>`).join('')}</optgroup>`:''}).join('')}</select>
+      <select class="field" id="wkq-item" name="item" required aria-label="属于哪个条目">${D.items.some(visibleItem)?'':'<option value="">请先在科研、实习或杂事中添加项目</option>'}${SECTIONS.map(([a,nm])=>{const its=secItems(a);return its.length?`<optgroup label="${nm}">${its.map(it=>`<option value="${esc(it.id)}"${it.id===U.lastItem?' selected':''}>${esc(label(it))}</option>`).join('')}</optgroup>`:''}).join('')}</select>
       <input type="text" class="field" id="wkq-t" name="t" placeholder="+ 新建 To-Do" required aria-label="新 To-Do">
       ${scheduleFields(daily?(day===TODAY_ISO?'today':'date'):isCur?'week':'date',daily?day:mon)}
       <button class="btn sm" type="submit">添加</button></form>`;
@@ -1676,10 +1681,14 @@ function renderResearch(){
   ${studentsSection()}
   ${group('r-ref','资料',notes(['hero','students','bottomline','authorship']),{closed:true})}
   </div>`}
-function renderExp(){const its=areaItems('exp');return `<div class="narrow stack">
-  ${pageHead('经历',addBtn('exp','intern','+ 添加'))}
-  ${itemList(its,'exp','intern','例如：某公司实习、某组访问')}
-  ${group('e-ref','资料',notes(['intern_intro','visit_intro','postdoc']),{closed:true})}</div>`}
+function renderIntern(){
+  const its=secItems('intern')
+  return `<div class="narrow stack">
+  ${pageHead('实习',addBtn('exp','intern','+ 添加实习'))}
+  ${itemList(its,'exp','intern','例如：暑期研究实习')}
+  ${its.length||T.adding==='exp|intern'?'':'<p class="blank">添加一份实习，记录投递进度、面试安排和待办。</p>'}
+  ${group('intern-ref','实习资料',notes(['intern_intro']),{closed:true})}</div>`
+}
 function renderAdmin(){
   const its=areaItems('admin');
 
@@ -1728,7 +1737,7 @@ function renderDim(){
   </div>`}
 const SUBS=[['half','退半步 · 研究规划'],['full','退一步 · 事业规划'],['notes','笔记']];
 const SUB_LEGACY={career:'full',profile:'full',opp:'full',expo:'full',lib:'full',step:'full'};
-const tabFor=it=>it.area==='step'?['think',it.id==='hb'?'half':'full']:(AREA_TAB[it.area]||['week','']);
+const tabFor=it=>itemSection(it)==='intern'?['intern','']:it.area==='step'?['think',it.id==='hb'?'half':'full']:(AREA_TAB[it.area]||['week','']);
 function renderThink(){
   const want=SUB_LEGACY[U.sub]||U.sub;const sub=SUBS.some(s=>s[0]===want)?want:'half';
   return `<div class="narrow stack">
@@ -1753,7 +1762,7 @@ function stepCard(s){if(isHidden('w:step:'+s.id))return '';const it=itemById(s.i
       <div class="row-foot"><button class="linkbtn muted" type="button" data-act="step-edit" data-id="${esc(s.id)}">编辑</button><button class="linkbtn danger" type="button" data-act="hide" data-id="w:step:${esc(s.id)}" data-v="${esc(s.title)}">删除</button></div>
     </div></div>`}
 function autoTimeline(sec){
-  const open=liveTodos().filter(t=>!t.done&&t.ddl&&(!sec||secOf(itemById(t.item).area)===sec)).sort((a,b)=>a.ddl<b.ddl?-1:a.ddl>b.ddl?1:0);
+  const open=liveTodos().filter(t=>!t.done&&t.ddl&&(!sec||itemSection(itemById(t.item))===sec)).sort((a,b)=>a.ddl<b.ddl?-1:a.ddl>b.ddl?1:0);
   const over=open.filter(t=>t.ddl<TODAY_ISO),fut=open.filter(t=>t.ddl>=TODAY_ISO);
   const byYm={};for(const t of fut)(byYm[t.ddl.slice(0,7)]=byYm[t.ddl.slice(0,7)]||[]).push(t);
   const thisY=TODAY_ISO.slice(0,4);
@@ -1762,7 +1771,7 @@ function autoTimeline(sec){
     return row(ym===TODAY_YM?' now':'',(y===thisY?'':y+' 年 ')+(+m)+' 月',byYm[ym])}).join('')}
 function renderTimeline(){
   const sec=SECNAME[U.tlSec]?U.tlSec:'';const body=autoTimeline(sec);
-  const n=liveTodos().filter(t=>!t.done&&t.ddl&&(!sec||secOf(itemById(t.item).area)===sec)).length;
+  const n=liveTodos().filter(t=>!t.done&&t.ddl&&(!sec||itemSection(itemById(t.item))===sec)).length;
   return `<div class="narrow stack">
   ${pageHead('时间线','<span class="small muted">所有还没完成、带 DDL 的待办</span>')}
   ${filterChips('tl-sec',sec,[['','全部'],...SECTIONS])}
@@ -1918,7 +1927,7 @@ async function doConnect(token,repo){
 }
 
 /* ============================== app shell ============================== */
-const PANELS={week:renderWeek,tl:renderTimeline,research:renderResearch,admin:renderAdmin,think:renderThink,settings:renderSettings};
+const PANELS={week:renderWeek,tl:renderTimeline,research:renderResearch,intern:renderIntern,admin:renderAdmin,think:renderThink,settings:renderSettings};
 const PANEL_IDS=Object.keys(PANELS);
 function renderTabs(){
   document.documentElement.dataset.sec=U.tab||'week';
@@ -2578,7 +2587,7 @@ function rebaseExample(d){
     return v};
   return walk(d)}
 async function boot(){
-  const h0=(location.hash||'').slice(1);const h=(h0==='intern'||h0==='visit')?'exp':h0;if(U.tab==='intern'||U.tab==='visit')U.tab='exp';if(U.pickArea&&!SECNAME[U.pickArea])U.pickArea='';if(PANELS[h])U.tab=h;if(!PANELS[U.tab])U.tab='week';U.week='';
+  const h0=(location.hash||'').slice(1);const h=h0==='exp'?'intern':h0;if(U.pickArea&&!SECNAME[U.pickArea])U.pickArea='';if(PANELS[h])U.tab=h;if(!PANELS[U.tab])U.tab='week';U.week='';
   paintToday();
   loadAppearance();applyTheme();
   document.documentElement.dataset.sec=U.tab||'week';
