@@ -1,0 +1,2126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ANp2+DTvEHa567/kDX7Dy9VXtXxjeX04lTvURy0c7SA='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="app-build" content="planner-pages-1">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>PhD Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Look: slate ink, serif titles (Georgia / Noto Serif SC), warm gold accent, pill navigation;
+   white rounded cards on a soft grey canvas, a frosted sticky tab bar, one spring curve for motion. Layout: sticky masthead with sync chip + tab rail;
+   the week sheet pulls to-dos from every area; each area sheet is trackers (status, to-do/DDL, progress log) then reference notes. */
+:root{
+  --bg:#F5F7FB; --surface:#FFFFFF; --sunk:#EDF1F7; --ink:#1E293B; --muted:#64748B; --line:#E1E7F0; --hair:#ECF0F6; --grid:transparent;
+  --c-research:#3569A4; --c-exp:#2F7A5E; --c-dim:#AD4B6B; --c-admin:#7151A6; --c-think:#8E6A2E; --c-rest:#915B6C;
+  --accent:#8E6A2E; --accent-hi:#D4A562; --accent-soft:#FAF3E6; --on-accent:#FFFFFF; --btn:#1E293B; --on-btn:#FFFFFF;
+  --p0:#C62E3A; --p0-bg:#FDEEEF; --p1:#A15C07; --p1-bg:#FBF3E4; --p2:#287A54; --p2-bg:#E8F6EE; --p3:#64748B; --p3-bg:#EEF2F7;
+  --ok:#287A54; --warn:#A15C07; --bad:#C62E3A; --shadow:rgba(15,23,42,.12);
+  --card-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 1px 2px rgba(15,23,42,.04),0 10px 26px -14px rgba(15,23,42,.11);
+  --card-shadow-hi:inset 0 1px 0 rgba(255,255,255,.98),0 3px 8px -2px rgba(15,23,42,.06),0 18px 38px -16px rgba(15,23,42,.14);
+  --glass:rgba(245,247,251,.76); --card-line:rgba(15,23,42,.075); --lift:0 1px 2px rgba(15,23,42,.06),0 3px 10px -3px rgba(15,23,42,.12);
+  --sec-c:var(--accent-hi);
+  --f-display:Georgia,"Noto Serif SC","Songti SC","Source Han Serif SC",STSong,serif;
+  --f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-code:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC","Noto Sans SC",monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#090F1D; --surface:#121B2E; --sunk:#1A263D; --ink:#F1F5F9; --muted:#94A3B8; --line:#263349; --hair:#1E2A3F; --grid:transparent;
+  --c-research:#8AB4E8; --c-exp:#7CCBA6; --c-dim:#EE9BB5; --c-admin:#BBA3E8; --c-think:#E4B976; --c-rest:#DAA8B1;
+  --accent:#E4B976; --accent-hi:#E4B976; --accent-soft:rgba(228,185,118,.14); --on-accent:#0F172A; --btn:#F1F5F9; --on-btn:#0F172A;
+  --p0:#F2848B; --p0-bg:rgba(242,132,139,.15); --p1:#E9B872; --p1-bg:rgba(228,185,118,.15); --p2:#74D0A1; --p2-bg:rgba(116,208,161,.14); --p3:#A3AEBD; --p3-bg:rgba(148,163,184,.14);
+  --ok:#74D0A1; --warn:#E9B872; --bad:#F2848B; --shadow:rgba(0,0,0,.55);
+  --card-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.36),0 14px 32px -14px rgba(0,0,0,.68);
+  --card-shadow-hi:inset 0 1px 0 rgba(255,255,255,.11),0 4px 10px rgba(0,0,0,.45),0 20px 42px -14px rgba(0,0,0,.78);
+  --glass:rgba(9,15,29,.74); --card-line:rgba(255,255,255,.075); --lift:0 1px 2px rgba(0,0,0,.4),0 3px 10px -3px rgba(0,0,0,.5); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#090F1D; --surface:#121B2E; --sunk:#1A263D; --ink:#F1F5F9; --muted:#94A3B8; --line:#263349; --hair:#1E2A3F; --grid:transparent;
+  --c-research:#8AB4E8; --c-exp:#7CCBA6; --c-dim:#EE9BB5; --c-admin:#BBA3E8; --c-think:#E4B976; --c-rest:#DAA8B1;
+  --accent:#E4B976; --accent-hi:#E4B976; --accent-soft:rgba(228,185,118,.14); --on-accent:#0F172A; --btn:#F1F5F9; --on-btn:#0F172A;
+  --p0:#F2848B; --p0-bg:rgba(242,132,139,.15); --p1:#E9B872; --p1-bg:rgba(228,185,118,.15); --p2:#74D0A1; --p2-bg:rgba(116,208,161,.14); --p3:#A3AEBD; --p3-bg:rgba(148,163,184,.14);
+  --ok:#74D0A1; --warn:#E9B872; --bad:#F2848B; --shadow:rgba(0,0,0,.55);
+  --card-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.36),0 14px 32px -14px rgba(0,0,0,.68);
+  --card-shadow-hi:inset 0 1px 0 rgba(255,255,255,.11),0 4px 10px rgba(0,0,0,.45),0 20px 42px -14px rgba(0,0,0,.78);
+  --glass:rgba(9,15,29,.74); --card-line:rgba(255,255,255,.075); --lift:0 1px 2px rgba(0,0,0,.4),0 3px 10px -3px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%;text-size-adjust:100%}  /* no iOS font boosting */
+body{background:var(--bg);color:var(--ink);font:15px/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font-family:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* masthead */
+.mast{background:var(--bg)}
+.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.mast-row{display:flex;align-items:center;gap:10px 14px;padding-block:10px 4px;flex-wrap:wrap}
+.brand{font:600 20px/1.1 var(--f-display);letter-spacing:.005em;margin:0}
+.brand small{display:block;font:400 11.5px/1.4 var(--f-mono);color:var(--muted);margin-top:3px}
+.mast-tools{display:flex;gap:8px;align-items:center;margin-left:auto;flex:1 1 300px;justify-content:flex-end;min-width:0}
+.search{position:relative;flex:1 1 200px;max-width:360px;min-width:0}
+.search input{width:100%;font:14px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 34px 7px 11px}
+.search input:not(:placeholder-shown)+kbd{display:none}
+.search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:11px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;pointer-events:none}
+.results{position:absolute;right:0;top:calc(100% + 6px);width:min(560px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px var(--shadow);padding:6px;z-index:40}
+.results button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:13.5px/1.5 var(--f-body);padding:8px 10px;border-radius:6px;cursor:pointer}
+.results button:hover,.results button:focus-visible{background:var(--sunk)}
+.results .rt{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block}
+.results mark{background:var(--p1-bg);color:var(--ink);border-radius:2px}
+.results .empty{padding:10px;color:var(--muted);font-size:13px}
+.iconbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font:500 12px var(--f-mono);padding:7px 10px;cursor:pointer;white-space:nowrap}
+.sync{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;font:500 11.5px var(--f-mono);padding:6px 10px;cursor:pointer;white-space:nowrap}
+.sync[data-s="ok"]{color:var(--ok)} .sync[data-s="dirty"],.sync[data-s="saving"]{color:var(--warn)}
+.sync[data-s="error"],.sync[data-s="auth"],.sync[data-s="offline"]{color:var(--bad);border-color:var(--bad)}
+.tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin-bottom:-1px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;background:none;padding:8px 11px 9px;font:500 14.5px var(--f-body);color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--ink)}
+.tab .n{font:500 10.5px var(--f-mono);margin-left:4px;padding:1px 5px;border-radius:99px;background:var(--p0-bg);color:var(--p0)}
+
+/* sheet */
+main{padding-block:24px 72px}
+.panel{display:grid;gap:30px}
+.sec{display:grid;gap:12px;min-width:0;align-content:start}
+.sec-h{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.sec-h h2{font:600 19px/1.25 var(--f-display);margin:0;text-wrap:balance}
+.sec-h .aside{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h3{font:600 16px/1.3 var(--f-display);margin:0;text-wrap:balance}
+.eyebrow{font:500 11px/1.3 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);margin:0;max-width:72ch}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0;display:grid;gap:10px;align-content:start}
+.box-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.box-h h3{flex:1;min-width:0}
+.grid2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:start}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.stack{display:grid;gap:20px;align-content:start;min-width:0}
+ul.list{margin:0;padding-left:1.15em;display:grid;gap:5px}
+ul.list li{min-width:0;overflow-wrap:anywhere}
+ul.list li::marker{color:var(--muted)}
+ul.list ul.list{margin-top:4px;color:var(--muted);font-size:14px}
+.para{margin:0;overflow-wrap:anywhere}
+strong{font-weight:600}
+.k{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.blank{color:var(--muted);font-style:italic;font-size:13.5px;margin:0}
+
+/* hero */
+.hero{background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;gap:10px}
+.umb{font:600 clamp(22px,3.2vw,30px)/1.15 var(--f-display);margin:0;text-wrap:balance;max-width:30ch}
+.umb-sub{margin:0;color:var(--muted);max-width:72ch}
+.goal{margin:0;padding:2px 0 2px 14px;border-left:2px solid var(--accent);font-size:15.5px;max-width:72ch}
+.goal cite{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:4px}
+
+/* controls */
+select.pill{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background-color:var(--surface);color:var(--ink);font:500 12px/1.2 var(--f-mono);padding:4px 22px 4px 9px;border-radius:999px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;background-size:4px 4px;background-repeat:no-repeat;max-width:100%}
+select.pri[data-p="P0"]{color:var(--p0);background-color:var(--p0-bg);border-color:transparent}
+select.pri[data-p="P1"]{color:var(--p1);background-color:var(--p1-bg);border-color:transparent}
+select.pri[data-p="P2"]{color:var(--p2);background-color:var(--p2-bg);border-color:transparent}
+select.pri[data-p="P3"]{color:var(--p3);background-color:var(--p3-bg);border-color:transparent}
+select.pri[data-p="none"]{color:var(--muted);border-style:dashed}
+select.st{color:var(--muted)}
+.pdot{display:inline-block;font:500 11px/1 var(--f-mono);padding:3px 6px;border-radius:4px;vertical-align:1px}
+.pdot.P0{color:var(--p0);background:var(--p0-bg)} .pdot.P1{color:var(--p1);background:var(--p1-bg)}
+.pdot.P2{color:var(--p2);background:var(--p2-bg)} .pdot.P3{color:var(--p3);background:var(--p3-bg)} .pdot.none{color:var(--muted);background:var(--sunk)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chipbtn{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 12px var(--f-mono);padding:4px 10px;border-radius:999px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.linkbtn{border:0;background:none;color:var(--accent);font:500 12.5px var(--f-body);padding:2px 0;cursor:pointer;justify-self:start;text-align:left}
+.linkbtn.muted{color:var(--muted)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:500 13px var(--f-body);padding:6px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn.sm{font-size:12px;padding:3px 9px}
+.tag{font:500 10.5px/1 var(--f-mono);padding:3px 6px;border-radius:4px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.tags{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:1px;margin-left:4px}
+.field,input.field,textarea.field,select.field{font:14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 9px;min-width:0;width:100%}
+textarea.field{min-height:84px;resize:vertical;line-height:1.55}
+textarea.code{font:13px/1.55 var(--f-mono)}
+input[type=date].field{font:12.5px var(--f-mono);width:auto}
+form.edit{display:grid;gap:8px;padding:10px 12px;border:1px dashed var(--accent);border-radius:9px;background:var(--accent-soft)}
+form.edit label{display:grid;gap:3px;font-size:12.5px;color:var(--muted)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{font-size:12px;color:var(--muted);margin:0}
+
+/* tracker rows & cards */
+.rows{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.row{display:grid;gap:6px;padding:11px 14px;border-top:1px solid var(--line);min-width:0}
+.row:first-child{border-top:0}
+.row-top{display:flex;gap:8px 12px;align-items:flex-start;flex-wrap:wrap}
+.row-main{flex:1 1 260px;min-width:0}
+.row-title{font-weight:500}
+.row-sub{font-size:13.5px;color:var(--muted)}
+.row-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row-foot{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+.projs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.proj{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;min-width:0}
+.proj-h{display:flex;gap:10px;align-items:baseline}
+.proj-id{font:600 13px/1 var(--f-mono);color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:4px 6px;flex:none}
+.proj-h h3{flex:1;min-width:0}
+.tgt{font:500 12px var(--f-mono);color:var(--muted);white-space:nowrap}
+.meta{font-size:13.5px;color:var(--muted)}
+.stages{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 12.5px var(--f-mono);color:var(--muted)}
+.stages b{color:var(--ink);font-weight:600}
+.empty-card{border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--muted);font-size:13.5px}
+
+/* to-dos */
+.todos{display:grid;min-width:0}
+.td{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--hair);min-width:0}
+.todos > .td:first-child{border-top:0}
+.td input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
+.td-t{flex:1 1 180px;min-width:0;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.td.done .td-t{color:var(--muted)}
+button.td-t{border:0;background:none;padding:2px 4px;margin-left:-4px;text-align:left;color:inherit;font:inherit;font-size:14px;cursor:text;border-radius:5px}
+button.td-t:hover{background:var(--sunk)}
+/* editing a line: a text area that wraps and grows, as wide as the row (next to the checkbox); badges and actions move below */
+.td-edit{flex:1 1 calc(100% - 26px);min-width:0;display:flex}
+.td-edit .field{padding:4px 8px;font-size:14px}
+.td-edit textarea.field{display:block;min-height:0;line-height:1.5;resize:none;overflow:hidden}
+/* while editing, the checkbox stays by the first line, and the badges and actions below line up with the text */
+.td:has(>.td-edit){position:relative;padding-left:26px}
+.td:has(>.td-edit)>input[type=checkbox]{position:absolute;left:0;top:13px}
+.td:has(>.td-edit)>.td-edit{flex-basis:100%}
+.td.focus:has(>.td-edit){padding-left:34px}
+.td.focus:has(>.td-edit)>input[type=checkbox]{left:8px}
+.pen{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:5px 6px;border-radius:6px;cursor:pointer;flex:none}
+.pen:hover,.pen:focus-visible{background:var(--sunk);color:var(--ink)}
+@media (hover:hover){.it-row .pen{opacity:0}.it-row:hover .pen,.it-row:focus-within .pen{opacity:1}}
+.td .x{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;padding:2px 4px;cursor:pointer;border-radius:4px}
+.td .x:hover{color:var(--bad)}
+input.ddl{font:12px var(--f-mono);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:2px 5px;max-width:9.6em}
+input.ddl:not(.has){opacity:.45}
+.due{font:500 11.5px/1 var(--f-mono);padding:4px 7px;border-radius:999px;white-space:nowrap}
+.due.over{background:var(--p0-bg);color:var(--p0)} .due.soon{background:var(--p1-bg);color:var(--p1)} .due.later{background:var(--sunk);color:var(--muted)}
+.wkb{border:0;background:none;color:var(--muted);font:500 11.5px var(--f-mono);padding:3px 5px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.wkb:hover{background:var(--sunk);color:var(--ink)}
+.wkb.on{color:var(--accent);background:var(--accent-soft)}
+.wx{border:0;background:none;color:var(--muted);font-size:17px;line-height:1;padding:2px 6px;border-radius:5px;cursor:pointer;opacity:.5;flex:none}
+.wx:hover,.wx:focus-visible{opacity:1;color:var(--bad);background:var(--sunk)}
+.proj-h .wx{align-self:flex-start}
+.ichip{border:0;background:var(--sunk);color:var(--muted);font:500 11.5px var(--f-mono);padding:3px 7px;border-radius:5px;cursor:pointer;max-width:17em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ichip:hover{color:var(--ink)}
+form.add{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:6px}
+form.add input[type=text]{flex:1 1 200px;width:auto}
+form.add select.field{flex:0 1 230px;width:auto}
+
+/* progress log */
+.log{display:grid;gap:0;font-size:13.5px}
+.log-e{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:8px;padding:5px 0;border-top:1px solid var(--hair);align-items:baseline}
+.log-e:first-child{border-top:0}
+.log-e .d{font:500 12px var(--f-mono);color:var(--muted)}
+.log-e.auto .t{color:var(--muted)}
+.log-e .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
+.lastlog{font-size:13px;color:var(--muted)}
+.lastlog .d{font-family:var(--f-mono);margin-right:6px}
+
+/* week */
+.wknav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wklabel{font:600 22px/1.1 var(--f-display)}
+.wklabel small{font:500 13px var(--f-mono);color:var(--muted);margin-left:8px}
+.grp{display:grid;gap:2px}
+.grp-h{display:flex;gap:8px;align-items:baseline;padding-top:8px}
+.grp-h .k{color:var(--accent)}
+.meter{display:flex;align-items:center;gap:8px;font:500 12px var(--f-mono);color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden;flex:1;min-width:60px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.hist{display:grid}
+.hist button{display:grid;grid-template-columns:120px 1fr auto;gap:4px 14px;align-items:baseline;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:10px 4px;cursor:pointer;font:14px var(--f-body)}
+.hist button:first-child{border-top:0}
+.hist button:hover{background:var(--sunk)}
+.hist .w{font:600 13px var(--f-mono)}
+.hist .w small{display:block;font-weight:400;color:var(--muted)}
+.hist .g{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hist .s{font:500 12px var(--f-mono);color:var(--muted);white-space:nowrap}
+
+/* timeline */
+.tl-p{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.tl-p:first-child{border-top:0}
+.tl-when{font:500 13px/1.4 var(--f-mono);padding-top:6px}
+.tl-p.now .tl-when{color:var(--accent)}
+.tl-p.now .tl-when::after{content:"现在";display:block;width:max-content;font-size:10.5px;letter-spacing:.06em;margin-top:4px;padding:2px 6px;border-radius:4px;background:var(--accent-soft)}
+.tl-p.past{opacity:.62}
+.tl-p.over .tl-when{color:var(--bad)}
+
+/* freshness */
+.fr{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line)}
+.fr:first-child{border-top:0}
+.fr-t{flex:1 1 160px;min-width:0;font-weight:500}
+.fr-t small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.age{font:500 12px var(--f-mono);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.age.ok{color:var(--ok);background:var(--p2-bg)} .age.warn{color:var(--warn);background:var(--p1-bg)} .age.bad{color:var(--bad);background:var(--p0-bg)} .age.na{color:var(--muted);background:var(--sunk)}
+
+/* conversations */
+.convs{display:grid;gap:14px;max-width:820px}
+.conv{margin:0}
+.conv-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.who{font:600 15px var(--f-display)}
+.date{font:500 12px var(--f-mono);color:var(--muted)}
+.conv ul.list{font-size:14px}
+
+/* career */
+.paths{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.box.primary{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.rank{font:500 11px var(--f-mono);padding:3px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.formula{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fx{display:grid;gap:2px;align-content:start}
+.fx b{font:600 40px/1 var(--f-display);color:var(--accent)}
+.fx span{font-weight:500}
+.fx small{color:var(--muted);font-size:12.5px}
+.slot{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center}
+.slot b{font:600 18px var(--f-display);color:var(--accent);text-align:center}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:500 13px var(--f-mono)}
+.chain span{padding:4px 9px;border-radius:6px;background:var(--sunk)}
+.chain i{font-style:normal;color:var(--muted)}
+.lc{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:3px 0;cursor:pointer}
+.lc input{accent-color:var(--accent);margin-top:4px;flex:none}
+.lc.done span{color:var(--muted)}
+
+/* rating, steps */
+.rate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line)}
+.rate:first-child{border-top:0}
+.rate-t{flex:1 1 260px;min-width:0;font-size:14px}
+.dots{display:flex;gap:4px}
+.dots button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 11px var(--f-mono);cursor:pointer;padding:0}
+.dots button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hist-dates{display:flex;gap:6px;flex-wrap:wrap}
+
+.inbox-i{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--hair)}
+.inbox-i:first-child{border-top:0}
+.inbox-i p{margin:0;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.inbox-i .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--accent);font:500 13.5px var(--f-body);padding:8px 10px 8px 14px;border-radius:10px;box-shadow:0 8px 24px var(--shadow);z-index:49;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);font:500 13px var(--f-body);padding:9px 14px;border-radius:8px;z-index:50;max-width:calc(100vw - 32px)}
+.flash{outline:2px solid var(--p1);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion: no-preference){
+  .flash{animation:fl 1.6s ease-out forwards}
+  @keyframes fl{0%,60%{outline-color:var(--p1)}100%{outline-color:transparent}}
+}
+details.old summary{cursor:pointer;font-weight:500}
+details.old[open] summary{margin-bottom:8px}
+
+/* connect */
+.connect{max-width:620px;margin:20px auto 0;display:grid;gap:16px}
+.connect ol{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:14px}
+.connect code{font:12.5px var(--f-mono);background:var(--sunk);padding:1px 5px;border-radius:4px}
+.err{color:var(--bad);font-size:13.5px;margin:0}
+@media (max-width:560px){
+  .tl-p{grid-template-columns:68px minmax(0,1fr)}
+  .formula{gap:6px} .fx b{font-size:32px}
+  .hist button{grid-template-columns:96px 1fr}
+  .hist .s{grid-column:2}
+  .log-e{grid-template-columns:72px minmax(0,1fr) auto}
+}
+
+/* ---- layered layout ---- */
+.page-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.page-h h1{font:600 24px/1.2 var(--f-display);margin:0}
+.page-h .aside{margin-left:auto;display:flex;gap:8px}
+.narrow{max-width:880px;margin:0 auto;width:100%}
+.list-i{display:grid;gap:8px}
+.it{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.it-row{display:flex;align-items:center;gap:4px 8px;padding:3px 10px 3px 4px;min-width:0;flex-wrap:wrap}
+.it-h{flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:500 15px/1.35 var(--f-body);text-align:left;padding:8px 6px;cursor:pointer;border-radius:7px}
+.it-h:hover{background:var(--sunk)}
+.it-t{min-width:0;overflow-wrap:anywhere}
+.it-meta{display:flex;gap:6px;align-items:center;font:500 12px var(--f-mono);color:var(--muted);white-space:nowrap}
+.car{display:inline-block;width:0;height:0;border-left:5px solid var(--muted);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s;flex:none;margin:0 3px}
+.open>.it-row .car,.open>.grp-hd .car{transform:rotate(90deg)}
+@media (prefers-reduced-motion: reduce){.car{transition:none}}
+/* one column that never grows past its box: a long one-line preview (e.g. the latest progress log) must not widen the card */
+.xb{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.it>.xb{border-top:1px solid var(--hair);padding:12px 16px 14px 34px}
+.grp-s{display:grid;gap:10px;min-width:0}
+.grp-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp-btn{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);cursor:pointer;padding:4px 2px;font:inherit}
+.grp-btn h2{font:600 18px/1.25 var(--f-display);margin:0}
+.cnt{font:500 12px var(--f-mono);color:var(--muted)}
+.grp-hd .aside{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.star{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;padding:5px 6px;border-radius:6px;cursor:pointer}
+.star.on{color:var(--warn)}
+.star:hover{background:var(--sunk)}
+.sub-x>.it-row{padding:0}
+.sub-x>.xb{padding-top:6px}
+.mini-h{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font:500 13px var(--f-body);cursor:pointer;padding:4px 2px}
+.sub-x.open .mini-h .car{transform:rotate(90deg)}
+.lastlog{font-size:13px;color:var(--muted);min-width:0;flex:1 1 160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act{display:inline-flex;gap:2px;align-items:center}
+@media (hover:hover){.td .act,.fr .act{opacity:0;transition:opacity .12s}.td:hover .act,.td:focus-within .act,.fr:hover .act,.fr:focus-within .act{opacity:1}}
+form.add.slim{padding-top:0}
+form.add.slim input[type=text],form.add.slim textarea{flex:1 1 200px;width:auto}
+form.add.slim textarea{min-height:0}
+.wkgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}
+.wknav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.wklabel{font:600 24px/1.2 var(--f-display);margin:0}
+.wklabel span{font:500 13px var(--f-mono);color:var(--muted);margin-left:6px}
+textarea.goal{font-size:15px;min-height:0}
+.plan.box{gap:6px}
+.wk-it{display:grid;padding:8px 0 2px}
+.wk-it+.wk-it{border-top:1px solid var(--line)}
+.wk-it .todos{padding-left:16px}
+.wk-it-h{justify-self:start;display:flex;gap:7px;align-items:center;border:0;background:none;padding:2px 0 4px;font:600 14px/1.35 var(--f-body);color:var(--ink);cursor:pointer;text-align:left}
+.wk-it-h .proj-id{font-size:11px;padding:2px 5px}
+.wk-it-h:hover{color:var(--accent)}
+.it.proj{padding:0;display:block;gap:0}
+.grp-k{font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);padding-top:6px}
+.h-sm{font:600 15px var(--f-display);margin:0}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}
+.notes ul.list{font-size:14px}
+.linkbtn.danger{color:var(--bad)}
+.stus{padding:2px 14px}
+.stu{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line);min-width:0}
+.stu:first-child{border-top:0}
+.stu-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.stu-n{font-weight:600;min-width:7.5em}
+.pchips{display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex:1 1 220px;min-width:0}
+.pchip{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 12px var(--f-mono);min-width:30px;padding:4px 7px;border-radius:6px;cursor:pointer}
+.pchip:hover{border-color:var(--accent);color:var(--accent)}
+.pchip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pchip.wide{font:500 12px var(--f-body);max-width:18em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-r{display:flex;gap:2px;margin-left:auto}
+.stu .row-sub{margin:0}
+.pchips select.pill{max-width:11em}
+@media (hover:hover){.stu-h .act-r{opacity:0}.stu:hover .act-r,.stu:focus-within .act-r{opacity:1}}
+.td.focus{background:var(--p1-bg);border-radius:7px;padding-left:8px;padding-right:8px;margin:2px -8px;border-top-color:transparent}
+.td.focus+.td{border-top-color:transparent}
+.td.focus .td-t{font-weight:600}
+.wkb.foc.on{color:var(--p1);font-weight:600}
+.tag.foc{color:var(--p1);background:var(--p1-bg)}
+.ch-box{padding:4px 16px}
+.ch-box .fr{padding:8px 0}
+.ch-box .fr-t{font-weight:500;font-size:14.5px}
+.ch-box .age{min-width:5.5em;text-align:center}
+.cluster{display:grid;gap:10px}
+.promo-todos{display:grid;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--hair)}
+.step-pts{font-size:14px;color:var(--ink)}
+.sub-k{font:600 14.5px var(--f-display);padding-top:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cluster-k{font:500 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:8px;border-top:1px solid var(--line)}
+.plan{display:grid;gap:14px}
+.plan-sum{display:grid;gap:6px}
+.wk-area{--c:var(--c-think);gap:0;padding:14px 18px 8px}
+.wk-area[data-c="research"]{--c:var(--c-research)} .wk-area[data-c="exp"]{--c:var(--c-exp)} .wk-area[data-c="rest"]{--c:var(--c-rest)}
+.wk-area-h{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid var(--c)}
+.wk-area-h h2{font:600 18px/1.2 var(--f-display);margin:0;color:var(--c)}
+.wk-area-h .cnt{margin-left:auto;font:500 12.5px var(--f-mono);color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.quick-box{padding:10px 14px}
+#tab-research[aria-selected="true"]{border-bottom-color:var(--c-research)} #tab-exp[aria-selected="true"]{border-bottom-color:var(--c-exp)}
+#tab-dim[aria-selected="true"]{border-bottom-color:var(--c-dim)} #tab-admin[aria-selected="true"]{border-bottom-color:var(--c-admin)} #tab-think[aria-selected="true"]{border-bottom-color:var(--c-think)}
+@media (max-width:560px){.wk-area{padding:12px 12px 6px}.wk-it .todos{padding-left:6px}}
+.tag.rep{color:var(--accent);background:var(--accent-soft)}
+.rep-l{display:flex;gap:4px;align-items:center;font-size:12.5px;color:var(--muted);white-space:nowrap;cursor:pointer}
+.it-row select.st{border-color:transparent;background-color:transparent}
+.it-row:hover select.st,.it-row select.st:focus-visible{border-color:var(--line);background-color:var(--surface)}
+.td-t,button.td-t{flex:1 1 0;min-width:8em}
+.td>.due,.td>.wkb,.td>.tag,.td>.ichip{flex:none}
+.box{grid-template-columns:minmax(0,1fr)}
+form.add select.field{max-width:100%}
+.more{display:none;border:0;background:none;color:var(--muted);font-size:16px;line-height:1;padding:2px 6px;border-radius:5px;cursor:pointer;margin-left:auto}
+@media (hover:none){.td .act{display:none}.td.show-act .act{display:flex;flex-wrap:wrap;flex-basis:100%;justify-content:flex-end;gap:6px}.td .more{display:inline-block;margin-left:0}}
+@media (max-width:560px){.it-row{padding:3px 8px 3px 4px}.ichip{max-width:42vw}}
+.tag.restore{display:inline-flex;gap:8px;align-items:center;padding:5px 9px;font-size:12px}
+.filters{display:grid;gap:8px}
+#settings-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+@media (max-width:860px){.wkgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.it>.xb{padding:10px 12px 12px 14px}.page-h h1,.wklabel{font-size:21px}}
+/* ---- long text never widens the layout ----
+   One-column stacks get an explicit shrinkable column. With the implicit auto column, one wide child (a long skipped weekly
+   task in a chip that did not wrap) widened the whole week column past the phone screen, and main's horizontal clip then cut
+   the right side off every week card (2026-11-08). tests/phone_longtext_check.py fills every text field with long text. */
+.panel,.sec,.stack,.plan,.plan-sum,.grp,.grp-s,.list-i,.todos,.wk-it,.cluster,.stu,.rows,.row,.proj,.hist,.log,.convs,.connect,.filters,.promo-todos,.hero,.fx,form.edit,form.edit label,ul.list,.connect ol{grid-template-columns:minmax(0,1fr)}
+body{overflow-wrap:break-word}
+/* user text in chips, tags and headings wraps inside its box */
+.tag.restore{white-space:normal;max-width:100%;text-align:left;line-height:1.35}
+.tag.restore>span{min-width:0;overflow-wrap:anywhere}
+.tag.restore .linkbtn{flex:none;white-space:nowrap}
+.wk-it-h{max-width:100%}
+.wk-it-h>span:last-child{min-width:0;overflow-wrap:anywhere}
+.it-h>.tgt,.it-h>.rank{flex:none;max-width:50%;white-space:normal;overflow-wrap:anywhere;text-align:right}
+.stu-n{min-width:min(7.5em,100%);overflow-wrap:anywhere}
+.lc span,.grp-k,.sub-k,.fr-t,.rate-t,.row-title,.row-sub,.chain span,.log-e .t,.h-sm,.who{min-width:0;overflow-wrap:anywhere}
+/* ---- look (type, nav, cards, controls) ---- */
+body{font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;letter-spacing:-.003em}
+:focus-visible{outline:2px solid var(--accent-hi)}
+textarea.code,.connect code{font-family:var(--f-code)}
+.mast{background:var(--bg)}
+.mast-row{padding-block:18px 8px}
+.brand{font:700 22px/1.15 var(--f-display);letter-spacing:-.005em}
+.brand small{font:400 12px/1.4 var(--f-body);margin-top:4px}
+.tabbar{background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--hair)}
+.tabs{gap:2px;margin-bottom:0;padding-block:7px}
+.tab{border-bottom:0;border-radius:8px;padding:6px 13px;font:500 14px var(--f-body);transition:background-color .15s,color .15s}
+.tab:hover{background:var(--sunk)}
+.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.search input{background:var(--sunk);border-color:transparent;border-radius:10px;padding:8px 34px 8px 12px;transition:background-color .15s,border-color .15s,box-shadow .15s}
+.search input:focus{outline:none;background:var(--surface);border-color:var(--accent-hi);box-shadow:0 0 0 3px var(--accent-soft)}
+.search kbd{font-family:var(--f-body);border-color:var(--line);border-radius:5px}
+.results{border-color:var(--hair);border-radius:14px;box-shadow:0 20px 44px var(--shadow);padding:8px}
+.results button{border-radius:9px}
+.iconbtn{border-radius:10px;font:500 13px var(--f-body);padding:7px 13px}
+.iconbtn:hover{background:var(--sunk)}
+.sync{font:500 12px var(--f-body);padding:6px 12px}
+#settings-btn[aria-pressed="true"]{border-color:var(--accent-hi);color:var(--ink);background:var(--accent-soft)}
+main{padding-block:32px 80px}
+.page-h h1{font:700 30px/1.15 var(--f-display);letter-spacing:-.01em}
+.grp-btn h2,.sec-h h2{font:700 20px/1.25 var(--f-display)}
+.wklabel{font:700 28px/1.15 var(--f-display);letter-spacing:-.01em}
+.wklabel span{font:500 13px var(--f-body)}
+.wk-area-h h2{font:700 19px/1.2 var(--f-display)}
+.umb,.fx b,.slot b{font-family:var(--f-display)}
+h3,.h-sm,.sub-k,.who{font-family:var(--f-body)}
+.k,.eyebrow,.grp-k,.cluster-k,.results .rt{letter-spacing:.04em}
+.box,.it,.rows,.proj,.hero{border-color:var(--line);border-radius:14px;box-shadow:var(--card-shadow)}
+.hero{background-image:none}
+.empty-card{border-radius:14px}
+.it-h{border-radius:10px}
+.it>.xb{border-top-color:var(--hair)}
+.btn{background:var(--btn);border-color:var(--btn);color:var(--on-btn);border-radius:999px;padding:7px 16px;font:500 13px var(--f-body);transition:opacity .15s,background-color .15s}
+.btn:hover{opacity:.88}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{opacity:1;background:var(--sunk)}
+.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:4px 12px;font-size:12.5px}
+.chipbtn{font:500 12.5px var(--f-body);padding:5px 12px;transition:background-color .15s}
+.chipbtn:hover{background:var(--sunk)}
+.chipbtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-hi);color:var(--ink);font-weight:600}
+.field,input.field,textarea.field,select.field{background:var(--surface);border-radius:10px;padding:7px 10px;transition:border-color .15s,box-shadow .15s}
+.field:focus,input.ddl:focus{outline:none;border-color:var(--accent-hi);box-shadow:0 0 0 3px var(--accent-soft)}
+input.ddl{border-radius:8px}
+form.edit{border:1px solid var(--line);border-radius:14px;background:var(--sunk);padding:12px 14px}
+select.pill{font-family:var(--f-body)}
+.tag,.ichip,.pdot{border-radius:6px}
+.proj-id{border-radius:6px}
+.td input[type=checkbox],.lc input{accent-color:var(--accent-hi)}
+.bar i{background:var(--accent-hi)}
+.td.focus{border-radius:9px}
+.update{border-color:var(--line);border-radius:14px;box-shadow:0 16px 40px var(--shadow)}
+.toast{border-radius:12px;box-shadow:0 10px 30px var(--shadow)}
+.flash{border-radius:10px}
+.tl-p.now .tl-when::after{border-radius:6px}
+@media (max-width:560px){.page-h h1,.wklabel{font-size:24px}.mast-row{padding-block:12px 6px}}
+.td.skipped .td-t{color:var(--muted)}
+.td.skipped input[type=checkbox]{opacity:.35;cursor:default}
+.tag.skip{color:var(--muted);background:var(--sunk)}
+.skip-l{gap:6px}
+/* ---- modern surfaces (2026-11-08) ----
+   White cards on the white page: bigger corners, a hairline edge and a soft shadow (a grey canvas was tried and dropped).
+   Chips and tags are pills, fields inside cards are filled, row separators start where the text starts.
+   The colours, the gold accent and the serif titles stay as they were. */
+.box,.it,.rows,.proj,.hero{border-color:var(--card-line);border-radius:18px;box-shadow:var(--card-shadow)}
+.empty-card{border-radius:18px}
+.it-h{border-radius:12px}
+.results,.update{border-color:var(--card-line);border-radius:16px}
+/* the goal box is a card like the others */
+textarea.goal{background:var(--surface);border-color:var(--card-line);box-shadow:var(--card-shadow);border-radius:16px;padding:12px 14px}
+/* fields inside cards are filled and turn white with a ring while typing */
+.box .field,.it .field,.rows .field{background:var(--sunk);border-color:transparent}
+.box .field:focus,.it .field:focus,.rows .field:focus{background:var(--surface);border-color:var(--accent-hi)}
+form.edit{background:var(--sunk);border-color:transparent;border-radius:16px}
+form.edit .field{background:var(--surface)}
+/* tabs: the selected one sits in a light grey pill on the frosted bar */
+.tabbar{-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)}
+.tabs>.tab-ind{background:var(--sunk)}
+/* chips, tags and badges are pills; a project letter is a tinted tile */
+.tag,.ichip,.rank,.pdot{border-radius:999px}
+.tag{padding:3px 8px}
+.ichip{padding:3px 9px}
+.tag.restore{border-radius:12px}
+.proj-id{border-color:transparent;background:var(--accent-soft)}
+/* week area cards: a haloed dot, a tinted count and a thin progress line in the area colour (it replaces the rule) */
+.wk-area-h{border-bottom:0;padding-bottom:10px}
+.dot{width:8px;height:8px;border-radius:50%;margin:0 4px 0 3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}
+.wk-area-h .cnt{color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);padding:3px 10px;border-radius:999px;font-weight:600}
+.wk-prog{height:3px;border-radius:3px;background:var(--hair);overflow:hidden;margin-bottom:4px}
+.wk-prog i{display:block;height:100%;border-radius:3px;background:var(--c)}
+.wk-it+.wk-it{border-top-color:var(--hair)}
+/* 其他 holds 杂事, 维度 and 思考: each module starts with a tinted label in its own tab colour */
+.wk-mod{--c:var(--muted);justify-self:start;display:flex;align-items:center;gap:7px;margin:10px 0 0;padding:4px 11px 4px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 11%,transparent);color:var(--c);font:600 12.5px/1.25 var(--f-body);letter-spacing:.02em;text-wrap:nowrap}
+.wk-mod[data-c="admin"]{--c:var(--c-admin)} .wk-mod[data-c="dim"]{--c:var(--c-dim)} .wk-mod[data-c="think"]{--c:var(--c-think)}
+.wk-mod .dot{width:6px;height:6px;margin:0;box-shadow:none}
+.wk-it+.wk-mod{margin-top:16px}
+/* 其他 is 杂事 + 维度 + 思考, so it wears their three colours: a gradient title, dot and progress line, a three-tint count
+   (--c-rest, the even mix of the three, colours the count and the dot halo) */
+.wk-area[data-c="rest"]{--g3:linear-gradient(90deg,var(--c-admin),var(--c-dim) 50%,var(--c-think))}
+.wk-area[data-c="rest"] .wk-area-h h2{background:var(--g3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.wk-area[data-c="rest"] .wk-area-h .dot{background:linear-gradient(135deg,var(--c-admin),var(--c-dim) 50%,var(--c-think))}
+.wk-area[data-c="rest"] .wk-area-h .cnt{background:linear-gradient(90deg,color-mix(in srgb,var(--c-admin) 13%,transparent),color-mix(in srgb,var(--c-dim) 13%,transparent),color-mix(in srgb,var(--c-think) 13%,transparent))}
+.wk-area[data-c="rest"] .wk-prog i{background:var(--g3)}
+@media (forced-colors:active){.wk-area[data-c="rest"] .wk-area-h h2{background:none;-webkit-text-fill-color:CanvasText;color:CanvasText}}
+/* rows: a little more air; separators start at the text, as in iOS lists */
+.td{padding:7px 0}
+.todos>.td{border-top:0}
+.todos>.td+.td{background-image:linear-gradient(var(--hair),var(--hair));background-repeat:no-repeat;background-position:right top;background-size:100% 1px}
+.todos>.td+.td:has(>input[type=checkbox]){background-size:calc(100% - 26px) 1px}
+.todos>.td.focus,.todos>.td.focus+.td{background-image:none}
+.td.focus{border-radius:12px}
+.bar{height:7px}
+.plan-sum .bar{background:var(--line)}
+textarea.goal{resize:none}
+/* an item's status reads as a small pill you can tap */
+.it-row select.st,.it-row:hover select.st{background-color:var(--sunk);border-color:transparent;border-radius:999px;padding:4px 24px 4px 11px}
+.it-row select.st:focus-visible{border-color:var(--accent-hi)}
+.td .more{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+/* ---- masthead: title, date and sync state on the left; search and settings as round icons on the right ----
+   On a phone the search is a magnifier until tapped, then the field grows out of it across the whole row. */
+.brand-box{min-width:0}
+.brand-sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin:4px 0 0;font:400 12px/1.4 var(--f-body);color:var(--muted)}
+.brand-sub .sep{opacity:.6}
+.brand-sub .sync{border:0;background:none;padding:0;font:inherit;color:var(--muted);border-radius:4px;box-shadow:none}
+.brand-sub .sync[data-s="ok"]{color:var(--ok)}
+.brand-sub .sync[data-s="dirty"],.brand-sub .sync[data-s="saving"]{color:var(--warn)}
+.brand-sub .sync[data-s="error"],.brand-sub .sync[data-s="auth"],.brand-sub .sync[data-s="offline"]{color:var(--bad);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.iconbtn.gear{width:36px;height:36px;padding:0;display:inline-grid;place-items:center;border-radius:999px;border-color:transparent;background:var(--sunk);color:var(--muted)}
+.iconbtn.gear:hover{color:var(--ink);background:var(--sunk)}
+.search .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{padding-left:34px}
+@media (max-width:560px){
+  .mast-row{flex-wrap:nowrap;align-items:flex-start;position:relative}
+  .brand-box{flex:1 1 auto}
+  .mast-tools{flex:0 0 auto;gap:6px;margin-top:-1px}
+  .search{flex:0 0 36px;max-width:none}
+  .search input{width:36px;height:36px;padding:0;border-radius:999px;font-size:16px;color:transparent;cursor:pointer}
+  .search input::placeholder{color:transparent}
+  .search input::-webkit-search-cancel-button{display:none}
+  .search kbd{display:none}
+  .search .ico{left:50%;transform:translate(-50%,-50%)}
+  .search:focus-within{position:absolute;inset:0;z-index:45;display:flex;align-items:center;background:var(--bg)}  /* above the sticky tab bar, so its results are too */
+  .search:focus-within input{width:100%;height:40px;padding:8px 12px 8px 36px;border-radius:12px;color:var(--ink);cursor:text}
+  .search:focus-within input::placeholder{color:var(--muted)}
+  .search:focus-within input::-webkit-search-cancel-button{display:revert}
+  .search:focus-within .ico{left:12px;transform:translateY(-50%)}
+}
+@media (max-width:560px) and (prefers-reduced-motion: no-preference){.search:focus-within{animation:sopen .34s var(--out)}}
+@keyframes sopen{from{clip-path:inset(11px 42px calc(100% - 47px) calc(100% - 78px) round 18px)}to{clip-path:inset(0 0 0 0 round 0)}}
+@media (max-width:400px){.brand{font-size:20px}}
+/* list cards: count, star and status sit together on the right; with a short title they share its line */
+.it-side{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+.it-row>.it-meta{margin-left:auto}
+@media (max-width:560px){.it-h{flex:1 1 auto}}
+/* ---- motion ---- */
+/* one spring for everything that moves (lands softly, about 0.5% past the target); a plain deceleration for fades */
+:root{--spring:cubic-bezier(.32,.72,0,1);--out:cubic-bezier(.22,1,.36,1)}
+@supports (transition-timing-function:linear(0, 1)){:root{--spring:linear(0, 0.017, 0.0608, 0.1224, 0.1947, 0.2723, 0.3512, 0.4286, 0.5023, 0.571, 0.634, 0.6908, 0.7414, 0.7858, 0.8246, 0.8579, 0.8863, 0.9103, 0.9303, 0.9469, 0.9604, 0.9714, 0.9802, 0.9871, 0.9924, 0.9965, 0.9995, 1.0017, 1.0032, 1.0042, 1.0047, 1.005, 1.005, 1.0049, 1.0046, 1.0043, 1.0039, 1.0035, 1.0031, 1.0027, 1)}}
+main{overflow-x:clip}
+.tabs{position:relative}
+.tab{position:relative;z-index:1;transition:background-color .15s,color .15s,transform .12s}
+.tab[aria-selected="true"],.tab[aria-selected="true"]:hover{background:transparent}
+.tab-ind{position:absolute;left:0;top:7px;bottom:7px;width:0;border-radius:8px;background:var(--accent-soft);pointer-events:none}
+.btn,.chipbtn,.iconbtn,.pchip,.wkb,.ichip,.sync{transition:background-color .15s,border-color .15s,color .15s,opacity .15s,transform .12s}
+.btn:active,.chipbtn:active,.iconbtn:active,.pchip:active,.tab:active,.sync:active{transform:scale(.96)}
+.it-h,button.td-t,.wk-it-h,.hist button,.results button,.pen,.star,.wx,.x,.grp-btn,.mini-h{transition:background-color .15s,color .15s}
+.car{transition:transform .42s var(--spring)}
+/* task checkboxes: round, fill and tick (Reminders style); option checkboxes: rounded squares */
+.td input[type=checkbox],.lc input[type=checkbox],.rep-l input[type=checkbox]{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin:0;flex:none;display:inline-grid;place-content:center;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--muted) 55%,transparent);background:var(--surface);cursor:pointer;transition:background-color .2s,border-color .2s,transform .15s}
+.rep-l input[type=checkbox]{width:16px;height:16px;border-radius:5px}
+.td input[type=checkbox]::before,.lc input[type=checkbox]::before,.rep-l input[type=checkbox]::before{content:"";width:10px;height:10px;background:var(--on-accent);clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);transform:scale(0);transition:transform .24s cubic-bezier(.3,1.6,.5,1)}
+.rep-l input[type=checkbox]::before{width:9px;height:9px}
+.td input[type=checkbox]:checked,.lc input[type=checkbox]:checked,.rep-l input[type=checkbox]:checked{background:var(--accent-hi);border-color:var(--accent-hi)}
+.td input[type=checkbox]:checked::before,.lc input[type=checkbox]:checked::before,.rep-l input[type=checkbox]:checked::before{transform:scale(1)}
+.td input[type=checkbox]:hover,.lc input[type=checkbox]:hover,.rep-l input[type=checkbox]:hover{border-color:var(--accent-hi)}
+.td input[type=checkbox]:active,.lc input[type=checkbox]:active{transform:scale(.86)}
+.td input[type=checkbox]:focus-visible,.lc input[type=checkbox]:focus-visible{border-radius:50%;outline-offset:2px}
+.rep-l input[type=checkbox]:focus-visible{border-radius:5px;outline-offset:2px}
+.lc input[type=checkbox]{margin-top:3px}
+/* done: a line draws across the text (every wrapped line at once) and slides back when unticked */
+.td-t>.tx,.lc>span{-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0 max(1px,.075em);transition:background-size .45s var(--out)}
+.td.done .td-t>.tx,.lc.done>span{background-size:100% max(1px,.075em)}
+.td .td-t,.lc>span{transition:background-color .15s,color .35s var(--out)}
+@media (forced-colors: active){.td.done .td-t,.lc.done>span{text-decoration:line-through}}
+/* a tick: the circle gives a little, springs back, and a soft ring spreads out */
+.td input[type=checkbox].pop,.lc input[type=checkbox].pop{animation:pop .5s var(--out)}
+@keyframes pop{0%{transform:scale(.86);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent-hi) 50%,transparent)}40%{transform:scale(1.06)}100%{transform:scale(1);box-shadow:0 0 0 10px color-mix(in srgb,var(--accent-hi) 0%,transparent)}}
+/* touch: no grey tap flash; a press shows at once (iOS needs a touchstart listener for :active) and lets go softly */
+html{-webkit-tap-highlight-color:transparent}
+.more,.linkbtn,.pen,.star,.td .x,.log-e .x,.inbox-i .x,a{transition:opacity .3s var(--out),background-color .15s,color .15s}
+@media (hover:none){
+  .it-h:active,button.td-t:active,.wk-it-h:active,.grp-btn:active,.mini-h:active,.hist button:active,.results button:active,.wx:active{background:var(--sunk);transition:background-color .1s ease-out .04s}
+  .more:active,.linkbtn:active,.pen:active,.star:active,.td .x:active,.log-e .x:active,.inbox-i .x:active,a:active,.wkb:active,.ichip:active{opacity:.45;transition:opacity .06s}
+  textarea.field{resize:none}
+}
+/* once the page scrolls under it, the tab bar lifts off with a soft shadow */
+.tabbar{transition:box-shadow .35s var(--out),border-color .35s var(--out)}
+.scrolled .tabbar{box-shadow:0 12px 28px -20px var(--shadow);border-bottom-color:transparent}
+.results:not([hidden]){transform-origin:top right;animation:drop .26s var(--out)}
+.toast:not([hidden]),.update:not([hidden]){animation:rise .5s var(--spring)}
+@keyframes drop{from{opacity:0;transform:translateY(-4px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rise{from{opacity:0;transform:translate(-50%,12px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+/* ---- to-do and weekly rows (2026-12-02, user: the badges did not line up and the task text was squeezed) ----
+   checkbox | text, which takes the width | status: DDL or 每周 | toggles: 本周, 重点; a project chip goes under the text.
+   Wider screens: a grid; checkbox, status and toggles sit on the text's first line and the toggles keep their box at
+   the right end even when empty, so the badges line up row under row. Phones: the badges stay at the right of a short
+   line and move under a long one (still at the right), so the text gets the whole width. The other actions take no
+   room while unused: with a mouse they show over the status while the row is hovered, the toggles staying put; on
+   phones and touch screens they open under the row from ⋯ as before. A line being edited wraps as before. */
+.td.ln{display:grid;grid-template-columns:[cb] auto [t] minmax(0,1fr) [i] auto [g] auto [more] auto [end];align-items:start;gap:0;position:relative}
+.td.ln>input[type=checkbox]{grid-row:1;grid-column:cb/t;margin:4px 8px 0 0}
+.td.ln>.td-t{grid-row:1;grid-column:t/i;min-width:0}
+.td.ln>.td-s{display:contents}
+.td-s>.ichip{grid-row:2;grid-column:t/i;justify-self:start;max-width:100%;margin:2px 0 1px}
+.td-s>.td-i,.td-s>.td-g{display:flex;align-items:center;gap:6px;min-height:26px;white-space:nowrap}
+.td-s>.td-i>*,.td-s>.td-g>*{flex:none}
+.td-s>.td-i{grid-row:1;grid-column:i/g;margin-left:12px}
+.td-s>.td-g{grid-row:1;grid-column:g/more;margin-left:12px}
+.td-s>.td-i+.td-g{margin-left:6px}
+.td-s>.td-g:empty{margin-left:0}
+.td.ln>.more{grid-row:1;grid-column:more/end;align-self:start;height:26px;margin-left:4px}
+.td.focus{--row-tint:var(--p1-bg)}
+@media (min-width:561px){
+  /* the empty toggle box keeps its room in the week plan, and in any other card that shows a toggle somewhere */
+  :is(.plan,.box:has(.td-g>*),.it:has(.td-g>*)) .td-s>.td-i+.td-g:empty{margin-left:6px}
+  :is(.plan,.box:has(.td-g>*),.it:has(.td-g>*)) .td-s>.td-i+.td-g:empty::before{content:"重点";visibility:hidden;font:600 11.5px var(--f-mono);padding:3px 5px}
+  .td.ln.show-act>.act{grid-row:3;grid-column:t/end;margin-top:6px}
+}
+@media (hover:hover) and (min-width:561px){
+  .td.ln>.act{position:absolute;grid-row:1;grid-column:i/more;right:0;top:0;height:26px;width:max-content;padding-left:26px;z-index:1;display:flex;align-items:center;gap:2px;border-radius:0 5px 5px 0;
+    background:linear-gradient(var(--row-tint,transparent),var(--row-tint,transparent)) var(--surface);
+    -webkit-mask:linear-gradient(90deg,transparent,#000 24px);mask:linear-gradient(90deg,transparent,#000 24px);
+    pointer-events:none;opacity:0;transition:opacity .14s var(--out),background-color .15s}
+  .td.ln:has(.td-g>*)>.act{grid-column:i/g}
+  /* shown while the row is hovered or keyboard-focused; hidden, it lets every click through to the text under it */
+  .td.ln:hover>.act,.td.ln:has(:focus-visible)>.act,.td.ln>.act:focus-within{opacity:1}
+  .td.ln:hover>.act>*,.td.ln:has(:focus-visible)>.act>*,.td.ln>.act:focus-within>*{pointer-events:auto}
+  /* over the text's hover band the actions continue it */
+  .td.ln>.td-t:hover~.act{background:var(--sunk)}
+}
+@media (max-width:560px){
+  .td.ln{display:flex;flex-wrap:wrap;align-items:flex-start;gap:3px 10px;padding-left:26px;padding-right:30px}
+  .td.ln.focus{padding-left:34px;padding-right:38px}
+  .td.ln>input[type=checkbox]{position:absolute;left:0;top:11px;margin:0}
+  .td.ln.focus>input[type=checkbox]{left:8px}
+  .td.ln>.td-t{flex:1 1 auto;max-width:100%}
+  .td.ln>.td-s{display:flex;flex:1 0 auto;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 6px;max-width:100%}
+  /* a project chip always goes under the text, its row's badges beside it on the right */
+  .td.ln:has(>.td-s>.ichip)>.td-s{flex-basis:100%}
+  .td-s>.ichip{margin:0 auto 0 0}
+  .td-s>.td-i,.td-s>.td-g,.td-s>.td-i+.td-g{margin:0}
+  .td-s>.td-g:empty{display:none}
+  .td.ln>.more{display:inline-block;position:absolute;right:0;top:10px;margin:0;height:auto}
+  .td.ln.focus>.more{right:8px}
+  .td.ln>.act{display:none}
+  .td.ln.show-act>.act{display:flex;flex-wrap:wrap;flex-basis:100%;justify-content:flex-end;gap:6px;margin-top:4px;opacity:1}
+}
+/* editing: the wrapping row again, the text area across and everything else under it */
+.td.ln:has(>.td-edit){display:flex;gap:6px 8px}
+.td.ln:has(>.td-edit)>.td-s{display:contents}
+.td.ln:has(>.td-edit) .td-s>*,.td.ln:has(>.td-edit)>.more{margin:0}
+.td.ln:has(>.td-edit)>input[type=checkbox]{margin:0;top:13px}
+@media (max-width:560px){.td.ln:has(>.td-edit){padding-right:0}.td.ln.focus:has(>.td-edit){padding-right:8px}.td.ln:has(>.td-edit)>.more{position:static}}
+@media (hover:hover) and (min-width:561px){.td.ln:has(>.td-edit)>.act{position:static;width:auto;height:auto;padding:0;background:none;-webkit-mask:none;mask:none;pointer-events:auto;opacity:1}}
+/* ---- visual elevation & winter snowfall atmosphere (2026-12-24) ---- */
+html{background:var(--bg)}
+body{background:transparent}
+html[data-sec="research"]{--sec-c:var(--c-research)}
+html[data-sec="exp"]{--sec-c:var(--c-exp)}
+html[data-sec="admin"]{--sec-c:var(--c-admin)}
+html[data-sec="dim"]{--sec-c:var(--c-dim)}
+html[data-sec="week"],html[data-sec="think"],html[data-sec="tl"],html[data-sec="settings"]{--sec-c:var(--accent-hi)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:460px;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse 82% 70% at 50% -14%,color-mix(in srgb,var(--sec-c) 15%,transparent),transparent 74%),
+             radial-gradient(ellipse 52% 46% at 14% -10%,color-mix(in srgb,var(--accent-hi) 9%,transparent),transparent 70%);
+  transition:background .45s var(--out),opacity .45s var(--out)}
+html.snow-on body::before{
+  background:radial-gradient(ellipse 86% 74% at 50% -12%,color-mix(in srgb,var(--sec-c) 15%,transparent),transparent 76%),
+             radial-gradient(ellipse 68% 58% at 84% -6%,rgba(118,165,228,.18),transparent 72%),
+             radial-gradient(ellipse 56% 48% at 14% -8%,color-mix(in srgb,var(--accent-hi) 12%,transparent),transparent 70%)}
+.mast{background:transparent}
+.tabbar{border-bottom-color:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.32)}
+.scrolled .tabbar{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 14px 32px -18px var(--shadow)}
+.tab{border-radius:10px}
+.tabs>.tab-ind{border-radius:10px;background:color-mix(in srgb,var(--sec-c) 15%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--sec-c) 26%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 3px rgba(15,23,42,.06);
+  transition:background-color .32s var(--out),border-color .32s var(--out)}
+.box,.it,.rows,.proj,.hero{transition:box-shadow .24s var(--out),border-color .24s var(--out),background-color .2s}
+@media (hover:hover){
+  .it:hover,.proj:hover{box-shadow:var(--card-shadow-hi);border-color:color-mix(in srgb,var(--sec-c) 26%,var(--card-line))}
+}
+.it.open{background-image:linear-gradient(180deg,color-mix(in srgb,var(--sec-c) 4%,transparent),transparent 64px)}
+html.snow-on .wk-area,html.snow-on .hero{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),var(--card-shadow)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]).snow-on .wk-area,:root:not([data-theme="light"]).snow-on .hero{box-shadow:inset 0 1px 0 rgba(220,235,255,.18),var(--card-shadow)}}
+:root[data-theme="dark"].snow-on .wk-area,:root[data-theme="dark"].snow-on .hero{box-shadow:inset 0 1px 0 rgba(220,235,255,.18),var(--card-shadow)}
+/* editorial north-star goal card */
+textarea.goal{background:linear-gradient(90deg,var(--accent-hi) 0 3.5px,transparent 3.5px),linear-gradient(135deg,color-mix(in srgb,var(--accent-hi) 7%,var(--surface)),var(--surface) 64%);
+  padding-left:18px;border-color:color-mix(in srgb,var(--accent-hi) 26%,var(--card-line));font-weight:500}
+textarea.goal:focus{background:linear-gradient(90deg,var(--accent-hi) 0 3.5px,transparent 3.5px),var(--surface)}
+/* luminous progress bars */
+.plan-sum .bar{height:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:inset 0 1px 2px rgba(15,23,42,.07)}
+.bar i{background:linear-gradient(90deg,var(--accent),var(--accent-hi));box-shadow:0 0 12px color-mix(in srgb,var(--accent-hi) 40%,transparent);border-radius:99px}
+.wk-prog{height:3.5px}
+.wk-area:not([data-c="rest"]) .wk-prog i{box-shadow:0 0 10px color-mix(in srgb,var(--c) 36%,transparent)}
+/* crisp vector chevron & monogram tiles */
+.car{width:9px;height:9px;border:0;margin:0 1px;background-color:var(--muted);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.2 2.3 8 6l-3.8 3.7' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.2 2.3 8 6l-3.8 3.7' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.open>.it-row .car,.open>.grp-hd .car,.sub-x.open .mini-h .car{background-color:var(--ink)}
+.proj-id{background:linear-gradient(145deg,color-mix(in srgb,var(--c-research) 14%,var(--accent-soft)),var(--accent-soft));
+  color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-hi) 28%,transparent);font-weight:700}
+/* focus spotlight card & semantic status pills */
+@media (min-width:561px){.plan .td-s>.td-i+.td-g:empty::before{content:"✦ 重点";padding:3px 9px;letter-spacing:.02em}}
+.td.focus{--row-tint:#FBF1DC;margin:5px -8px;
+  background:linear-gradient(110deg,#FFFDF8 0%,#FDF4E1 46%,#F9EBD0 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.96),0 0 0 1px rgba(204,148,68,.46),0 5px 15px -5px rgba(161,92,7,.18)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .td.focus{
+  --row-tint:color-mix(in srgb,#E4B976 18%,var(--surface));
+  background:linear-gradient(110deg,rgba(228,185,118,.24) 0%,rgba(228,185,118,.14) 52%,rgba(228,185,118,.19) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,245,220,.25),0 0 0 1px rgba(228,185,118,.44),0 6px 18px -6px rgba(0,0,0,.6),0 0 24px -8px rgba(228,185,118,.26)}}
+:root[data-theme="dark"] .td.focus{
+  --row-tint:color-mix(in srgb,#E4B976 18%,var(--surface));
+  background:linear-gradient(110deg,rgba(228,185,118,.24) 0%,rgba(228,185,118,.14) 52%,rgba(228,185,118,.19) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,245,220,.25),0 0 0 1px rgba(228,185,118,.44),0 6px 18px -6px rgba(0,0,0,.6),0 0 24px -8px rgba(228,185,118,.26)}
+.td.focus:not(.done)>input[type=checkbox]{border:1.75px solid var(--accent-hi);background:var(--surface);box-shadow:0 0 0 3.5px color-mix(in srgb,var(--accent-hi) 22%,transparent)}
+.td.focus:not(.done)>.td-t{color:var(--ink);font-weight:600}
+.td.focus.done{--row-tint:color-mix(in srgb,var(--p1-bg) 55%,var(--surface));background:color-mix(in srgb,var(--p1-bg) 55%,transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent-hi) 22%,transparent);opacity:.78}
+.wkb.foc.on,.wkb.foc.on:hover{background:linear-gradient(135deg,#9E6E22,#C9933B);color:#FFFFFF;padding:3px 9px;border-radius:999px;font-weight:600;letter-spacing:.02em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 2px 6px -1px rgba(142,106,46,.35)}
+.wkb.foc.on:hover{filter:brightness(1.07)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .wkb.foc.on,:root:not([data-theme="light"]) .wkb.foc.on:hover{
+  background:linear-gradient(135deg,#F3CE8E,#D6A14D);color:#1B1307;box-shadow:inset 0 1px 0 rgba(255,255,255,.52),0 2px 9px -1px rgba(228,185,118,.35)}}
+:root[data-theme="dark"] .wkb.foc.on,:root[data-theme="dark"] .wkb.foc.on:hover{
+  background:linear-gradient(135deg,#F3CE8E,#D6A14D);color:#1B1307;box-shadow:inset 0 1px 0 rgba(255,255,255,.52),0 2px 9px -1px rgba(228,185,118,.35)}
+.td.focus.done .wkb.foc.on{opacity:.82;box-shadow:none}
+.tag.foc{background:linear-gradient(135deg,color-mix(in srgb,var(--accent-hi) 24%,transparent),color-mix(in srgb,var(--accent-hi) 13%,transparent));
+  color:var(--p1);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-hi) 42%,transparent);font-weight:600;letter-spacing:.02em}
+.it-row select.st[data-tone="active"],.it-row:hover select.st[data-tone="active"]{background-color:color-mix(in srgb,var(--c-research) 13%,transparent);color:var(--c-research);font-weight:600}
+.it-row select.st[data-tone="hot"],.it-row:hover select.st[data-tone="hot"]{background-color:var(--p1-bg);color:var(--p1);font-weight:600}
+.it-row select.st[data-tone="good"],.it-row:hover select.st[data-tone="good"]{background-color:var(--p2-bg);color:var(--p2);font-weight:600}
+.it-row select.st[data-tone="prep"],.it-row:hover select.st[data-tone="prep"]{background-color:color-mix(in srgb,var(--c-admin) 13%,transparent);color:var(--c-admin);font-weight:600}
+/* timeline chronological spine */
+#p-tl .tl-p{position:relative}
+#p-tl .tl-when{position:relative;padding-left:14px}
+#p-tl .tl-when::before{content:"";position:absolute;left:0;top:12px;width:7px;height:7px;border-radius:50%;background:var(--line);box-shadow:0 0 0 3px color-mix(in srgb,var(--muted) 12%,transparent)}
+#p-tl .tl-p.now .tl-when::before{background:var(--accent-hi);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-hi) 24%,transparent)}
+#p-tl .tl-p.over .tl-when::before{background:var(--bad);box-shadow:0 0 0 4px var(--p0-bg)}
+/* winter snowfall canvas & toggle chip */
+#snow-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:34;opacity:0;transition:opacity .55s var(--out)}
+html.snow-on #snow-canvas{opacity:1}
+.snow-tog{border:0;background:none;padding:1px 7px;margin-left:-2px;font:500 11.5px/1.35 var(--f-body);color:var(--muted);border-radius:999px;cursor:pointer;transition:background-color .2s,color .2s,transform .12s}
+.snow-tog:hover{background:var(--sunk);color:var(--ink)}
+.snow-tog:active{transform:scale(.95)}
+html.snow-on .snow-tog{color:var(--c-research);background:color-mix(in srgb,var(--c-research) 13%,transparent);font-weight:600}
+html.snow-on.xmas .snow-tog{color:var(--c-exp);background:color-mix(in srgb,var(--c-exp) 14%,transparent)}
+.sub-opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--hair)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div class="mast-row">
+      <div class="brand-box">
+        <h1 class="brand">PhD Planner</h1>
+        <p class="brand-sub"><span id="today-line">—</span><span class="sep" aria-hidden="true">·</span><button class="sync" id="sync" type="button" data-s="none">—</button><span class="sep" aria-hidden="true">·</span><button class="snow-tog" id="snow-btn" type="button" data-act="snow-toggle" aria-pressed="false" title="切换圣诞飘雪特效">❄ 飘雪</button></p>
+      </div>
+      <div class="mast-tools">
+        <div class="search">
+          <input id="q" type="search" placeholder="搜索全部内容…" autocomplete="off" aria-label="搜索全部内容">
+          <kbd>/</kbd>
+          <svg class="ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <div class="results" id="results" hidden></div>
+        </div>
+        <button class="iconbtn gear" id="settings-btn" type="button" data-act="tab" data-v="settings" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="tabbar" aria-label="分区"><div class="wrap"><div class="tabs" role="tablist" id="tabs"></div></div></nav>
+<main class="wrap" id="main">
+  <div id="panels"></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="update" id="update" role="status" hidden>网页有新版本 <button class="btn sm" type="button" data-act="reload">刷新</button></div>
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================== constants ============================== */
+const TABS=[['week','本周'],['research','科研'],['exp','经历'],['admin','杂事'],['dim','维度'],['think','思考'],['tl','时间线']];
+const TABNAME=Object.fromEntries(TABS);
+const AREAS=['research','exp','admin','career','profile','step'];
+const AREANAME={research:'科研',exp:'经历',intern:'经历',visit:'经历',career:'维度',profile:'维度',expo:'维度',net:'维度',talk:'维度',service:'维度',admin:'杂事',step:'思考'};
+const SECTIONS=[['research','科研'],['exp','经历'],['admin','杂事'],['dim','维度'],['think','思考']];
+const secOf=a=>({research:'research',exp:'exp',intern:'exp',visit:'exp',admin:'admin',net:'dim',talk:'dim',service:'dim',career:'dim',profile:'dim',expo:'dim'})[a]||'think';
+const SECNAME=Object.fromEntries(SECTIONS);
+/* Lead projects always read A, B, C… and come before everything else in their section; other items keep their order */
+const byProj=(a,b)=>{const p=a.kind==='proj',q=b.kind==='proj';return p!==q?(p?-1:1):p?a.id.length-b.id.length||(a.id<b.id?-1:a.id>b.id?1:0):0};
+const secItems=sec=>D.items.filter(x=>secOf(x.area)===sec).sort(byProj);
+const PRI=[['P0','P0 紧急'],['P1','P1 重要'],['P2','P2 推进'],['P3','P3 有空'],['','— 未设']];
+const PRANK={P0:0,P1:1,P2:2,P3:3,'':4};
+const SETS={
+  proj:['Maintaining','Submitting','Pushing','Starting','Paused','Done'],
+  collab:['参与中','想法','待联系','观望','已结束'],
+  lead:['想法','待联系','聊过','合作中','放弃'],
+  intern:['想法','联系中','已投递','面试中','Offer','放弃'],
+  visit:['想法','联系中','申请中','已确定','放弃'],
+  app:['关注','准备中','已提交','有结果','放弃'],
+  todo:['想法','准备中','进行中','完成'],
+  person:['想认识','联系中','聊过','保持联系'],
+};
+const KIND_SET={promo:'todo',person:'person',proj:'proj',collab:'collab',lead:'lead',intern:'intern',visit:'visit',app:'app',todo:'todo',step:'todo'};
+const TAGS={r:'研究',i:'实习',v:'Visiting',c:'职业',p:'曝光',m:'心态'};
+const TAGCODE={'研究':'r','实习':'i','visiting':'v','访问':'v','职业':'c','曝光':'p','心态':'m'};
+const EMPTY={v:2,items:[],todos:[],logs:[],weeks:{},routines:[],
+  steps:[{id:'hb',title:'退半步',en:'Half a Step Back',desc:'',items:[],checks:{},history:[]},{id:'fb',title:'退一步',en:'Full Step Back',desc:'',items:[],checks:{},history:[]}],
+  timeline:{version:'',periods:[],always:[]},blocks:{},abilities:[],rate:{},rateAt:'',channels:[],
+  launchTpl:[{g:'Open-source',items:['GitHub']},{g:'Advertisement',items:['ArXiv upload','Personal homepage','Social Media']},{g:'Connection Opportunity',items:['Email related researchers']}],
+  launch:{},letters:['','',''],absorb:[],checks:{},inbox:[],convs:[],hidden:{},students:[]};
+
+/* ============================== utilities ============================== */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
+const clone=x=>JSON.parse(JSON.stringify(x));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const NOW=new Date(), TODAY=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+const TODAY_ISO=iso(TODAY), TODAY_YM=TODAY_ISO.slice(0,7);
+const daysTo=s=>{const d=parseD(s);return d?Math.round((d-TODAY)/864e5):null};
+const mdShort=s=>{const d=parseD(s);return d?(d.getMonth()+1)+'.'+d.getDate():''};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+pad(w)}
+function weekMonday(wk){const m=/^(\d{4})-W(\d{2})$/.exec(wk);const y=+m[1],w=+m[2];const jan4=new Date(y,0,4);const day=jan4.getDay()||7;return new Date(y,0,4-day+1+(w-1)*7)}
+const isoStep=(wk,n)=>{const m=weekMonday(wk);m.setDate(m.getDate()+7*n);return isoWeek(m)};
+const mondayOf=wk=>iso(weekMonday(wk)), isoSunday=wk=>{const m=weekMonday(wk);m.setDate(m.getDate()+6);return iso(m)};
+/* merged weeks (2026-12-03, user: a stretch of days across two weeks planned as one week, the days around it off,
+   normal weeks before and after it): weeks[first].span = {last, days} makes the ISO weeks first..last
+   one plan, kept under the first week's key; days = [from, to] are the dates it is called by. The dates around them still
+   belong to it, so every date has exactly one plan. Every week key the app passes around (CUR_WK, U.week, addWeeks,
+   data-v) is the head of its run: a week of its own, or the first week of a merged run.
+   A plan may also start or end inside an ISO week (2026-12-18): days before its first Monday or after its last Sunday are
+   its own, and the plan next to it gives them up (see planStart). A single week can have days like that too (last = itself). */
+const WK_RE=/^\d{4}-W\d{2}$/,DAY_RE=/^\d{4}-\d{2}-\d{2}$/;
+function spansOf(weeks){const S={},H={};
+  for(const k of Object.keys(weeks||{}).sort()){const s=weeks[k]&&weeks[k].span;
+    if(H[k]||!WK_RE.test(k)||!s||!WK_RE.test(s.last||'')||s.last<k)continue;
+    const run=[];for(let x=isoStep(k,1);x<=s.last&&run.length<8;x=isoStep(x,1))run.push(x);
+    const last=run.length?run[run.length-1]:k,d=s.days;
+    const days=Array.isArray(d)&&d.length===2&&DAY_RE.test(d[0])&&DAY_RE.test(d[1])&&d[0]<=d[1]&&d[0]<=isoSunday(last)&&d[1]>=mondayOf(k)?d.slice():null;
+    if(last===k&&!days)continue;
+    S[k]={last,days};for(const x of run)H[x]=k}
+  return {S,H}}
+let SPAN={},HEAD={},CUR_WK=isoWeek(TODAY);
+function setSpans(weeks){const r=spansOf(weeks);SPAN=r.S;HEAD=r.H;CUR_WK=planOf(TODAY_ISO)}
+const headOf=wk=>HEAD[wk]||wk, lastOf=wk=>SPAN[wk]?SPAN[wk].last:wk;
+/* n plans forward or back, a merged run counting as one */
+function addWeeks(wk,n){let k=headOf(wk);for(let i=0;i<Math.abs(n);i++)k=headOf(isoStep(n>0?lastOf(k):k,n>0?1:-1));return k}
+const dayPlus=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return iso(d)};
+const sundayOf=wk=>isoSunday(lastOf(wk));
+/* a plan starts on the Monday of its first week, unless its own days start before it (the plan before gives them up) or
+   the plan before it has days running past its own last Sunday (then it starts the day after them) */
+function planStart(k){const m=mondayOf(k),p=headOf(isoStep(k,-1)),d=SPAN[k]&&SPAN[k].days,q=SPAN[p]&&SPAN[p].days;
+  if(d&&d[0]<m&&d[0]>mondayOf(p))return d[0];
+  return q&&q[1]>sundayOf(p)&&q[1]<sundayOf(k)?dayPlus(q[1],1):m}
+/* the dates a plan covers: from its start to the day before the next plan's, so every date has exactly one plan */
+function weekRange(wk){return [planStart(wk),dayPlus(planStart(headOf(isoStep(lastOf(wk),1))),-1)]}
+/* the plan a date belongs to: its ISO week's, unless a plan next to it has claimed the date */
+function planOf(day){const k=headOf(isoWeek(parseD(day))),r=weekRange(k);
+  return day<r[0]?headOf(isoStep(k,-1)):day>r[1]?headOf(isoStep(lastOf(k),1)):k}
+/* the dates a plan is called by, and its name ('W07'; 'W07–08' for a merged run) */
+const weekDays=wk=>(SPAN[wk]&&SPAN[wk].days)||weekRange(wk);
+const wkName=wk=>wk.slice(5)+(lastOf(wk)!==wk?'–'+lastOf(wk).slice(6):'');
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
+const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+/* three-way merge: keeps changes made on this device and on others since the last sync */
+function merge3(b,l,r){
+  if(same(l,r))return l; if(same(b,l))return r; if(same(b,r))return l;
+  if(isObj(l)&&isObj(r)){const bb=isObj(b)?b:{};const out={};
+    for(const k of new Set([...Object.keys(l),...Object.keys(r)])){
+      const inL=k in l,inR=k in r,inB=k in bb;
+      if(inL&&inR)out[k]=merge3(bb[k],l[k],r[k]);
+      else if(inL){if(!(inB&&same(bb[k],l[k])))out[k]=l[k]}
+      else{if(!(inB&&same(bb[k],r[k])))out[k]=r[k]}}
+    return out}
+  if(Array.isArray(l)&&Array.isArray(r)){
+    const all=l.concat(r);
+    if(all.every(x=>isObj(x)&&typeof x.id==='string')){
+      const bm=new Map((Array.isArray(b)?b:[]).filter(x=>isObj(x)&&x.id).map(x=>[x.id,x]));
+      const lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x]));const out=[];
+      for(const x of l){if(rm.has(x.id))out.push(merge3(bm.get(x.id),x,rm.get(x.id)));else if(!(bm.has(x.id)&&same(bm.get(x.id),x)))out.push(x)}
+      for(const x of r){if(!lm.has(x.id)&&!(bm.has(x.id)&&same(bm.get(x.id),x)))out.push(x)}
+      return out}
+    if(all.every(x=>typeof x==='string')){const bs=new Set(Array.isArray(b)?b:[]);
+      const out=l.filter(x=>!(bs.has(x)&&!r.includes(x)));for(const x of r)if(!out.includes(x)&&!bs.has(x))out.push(x);return out}
+  }
+  return l;
+}
+function b64enc(str){const bytes=new TextEncoder().encode(str);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin)}
+function b64dec(b64){const bin=atob(b64.replace(/\s/g,''));const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
+const ls={get(){return null},
+  set(){},
+  del(){}};
+
+/* line format used by every editable block:
+   "- text" bullet · "  - text" sub-bullet · "=> a → b" chain · other lines are paragraphs */
+function renderText(text){
+  const lines=String(text||'').split('\n');let html='',list=null;
+  const flush=()=>{if(list){html+=ulTree(list);list=null}};
+  for(const raw of lines){
+    if(!raw.trim()){flush();continue}
+    const m=/^(\s*)[-*]\s+(.*)$/.exec(raw);
+    if(m){const lvl=m[1].length>=2?1:0;list=list||[];
+      if(lvl===0||!list.length)list.push({t:m[2],sub:[]});else list[list.length-1].sub.push(m[2]);continue}
+    flush();
+    const c=/^=>\s*(.*)$/.exec(raw.trim());
+    if(c){html+=`<div class="chain">${c[1].split('→').map(s=>`<span>${md(s.trim())}</span>`).join('<i>→</i>')}</div>`;continue}
+    html+=`<p class="para" data-find>${md(raw.trim())}</p>`;
+  }
+  flush();return html}
+function ulTree(list){return `<ul class="list">${list.map(n=>`<li data-find>${md(n.t)}${n.sub.length?`<ul class="list">${n.sub.map(s=>`<li>${md(s)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul>`}
+
+/* ============================== state ============================== */
+let D=null;                       // synced data (lives in the private repo)
+const CFG_KEY='plan-ui.github',CACHE_KEY='plan-ui.cache',UI_KEY='plan-ui.ui',PREVIEW_KEY='plan-ui.preview';
+const U=Object.assign({tab:'week',week:'',rf:'',rsort:false,ff:'hi',tf:'ddl',cfWho:'',cfTag:'',theme:'system',snow:'auto',pickArea:'',paper:'C',draft:'',sub:'half'},ls.get(UI_KEY)||{});
+U.exp=U.exp||{};U.selView=U.selView||{};
+const T={editStudent:'',addingStudent:false,editTodo:'',ddlOpen:{},open:{},openLog:{},editBlock:'',editItem:'',adding:'',editConv:'',picker:false,confirm:'',connectErr:'',connectStage:'',stale:{}};
+const saveUI=()=>ls.set(UI_KEY,U);
+let IX={items:new Map(),todos:new Map(),byItem:new Map()};
+const adopt=x=>normalize(clone(x));
+function normalize(d){const out=Object.assign(clone(EMPTY),d||{});for(const k of Object.keys(EMPTY))if(out[k]==null)out[k]=clone(EMPTY[k]);
+  for(const it of out.items){if(it.kind==='lead'){it.kind='collab';it.set='collab'}if(it.area==='intern'||it.area==='visit')it.area='exp'}
+  /* a week that has become part of a merged run hands what it holds to the run's first week (a page from before the
+     merge could still have written there) */
+  if(isObj(out.weeks)){const {H}=spansOf(out.weeks);for(const x of Object.keys(H))if(out.weeks[x])foldWeek(out.weeks,H[x],x)}
+  return out}
+function foldWeek(W,h,x){const a=W[h],b=isObj(W[x])?W[x]:{};
+  a.plan=[...new Set([...(a.plan||[]),...(b.plan||[])])];
+  for(const f of ['rec','focus','skip'])if(isObj(b[f]))a[f]=Object.assign({},b[f],isObj(a[f])?a[f]:{});
+  for(const f of ['goals','review']){const v=String(b[f]||'').trim();if(v&&!String(a[f]||'').includes(v))a[f]=a[f]?a[f]+'\n'+v:v}
+  delete W[x]}
+function reindex(){PLAN_CACHE={};setSpans(D.weeks);paintToday();
+  IX={items:new Map(D.items.map(x=>[x.id,x])),todos:new Map(D.todos.map(t=>[t.id,t])),byItem:new Map()};
+  for(const t of D.todos){if(t.del)continue;if(!IX.byItem.has(t.item))IX.byItem.set(t.item,[]);IX.byItem.get(t.item).push(t)}
+}
+const itemById=id=>IX.items.get(id);
+const todoById=id=>IX.todos.get(id);
+const todosOf=it=>IX.byItem.get(it.id)||[];
+const liveTodos=()=>D.todos.filter(t=>!t.del&&IX.items.has(t.item));
+const label=it=>it.kind==='proj'?it.id+' · '+it.title:it.kind==='promo'?((itemById(it.paper)||{}).title||it.title)+' · 宣传':it.title;
+const pri=it=>it.pri||'';
+const st=it=>it.st||SETS[it.set||KIND_SET[it.kind]||'todo'][0];
+const setOf=it=>it.set||KIND_SET[it.kind]||'todo';
+const areaItems=(area,kind)=>D.items.filter(x=>x.area===area&&(!kind||x.kind===kind)).sort(byProj);
+const week=wk=>D.weeks[headOf(wk)]||{plan:[],goals:'',review:'',rec:{},focus:{}};
+function ensureWeek(wk){wk=headOf(wk);if(!D.weeks[wk])D.weeks[wk]={plan:[],goals:'',review:'',rec:{},focus:{}};const w=D.weeks[wk];w.plan=w.plan||[];w.rec=w.rec||{};w.focus=w.focus||{};PLAN_CACHE={};return w}
+let PLAN_CACHE={};
+function planIds(wk){if(PLAN_CACHE[wk])return PLAN_CACHE[wk];
+  const W=week(wk);const [mon,sun]=weekRange(wk);const skip=W.skip||{};
+  const auto=liveTodos().filter(t=>t.ddl&&!skip[t.id]&&((t.ddl>=mon&&t.ddl<=sun)||(wk===CUR_WK&&t.ddl<mon&&!t.done))).sort((a,b)=>a.ddl<b.ddl?-1:1).map(t=>t.id);
+  const ids=[...(W.plan||[]).filter(id=>!skip[id]),...auto];return PLAN_CACHE[wk]=[...new Set(ids)]}
+const inWeek=(id,wk)=>planIds(wk).includes(id);
+function weekAdd(wk,id){const w=ensureWeek(wk);w.skip=w.skip||{};delete w.skip[id];if(!w.plan.includes(id))w.plan.push(id)}
+function weekRemove(wk,id){const w=ensureWeek(wk);w.plan=w.plan.filter(x=>x!==id);delete w.focus[id];const t=todoById(id);if(t&&t.ddl){w.skip=w.skip||{};w.skip[id]=true}}
+const block=id=>D.blocks[id]||{title:'',type:'list',text:''};
+const addLog=(item,t,extra)=>D.logs.push(Object.assign({id:uid(),item,d:TODAY_ISO,t},extra||{}));
+
+/* ============================== storage & sync ============================== */
+const GH={cfg:null,
+  base(){const c=this.cfg;return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`},
+  url(){return this.base()+'/contents/'+this.cfg.path.split('/').map(encodeURIComponent).join('/')},
+  h(accept){return {'Authorization':'Bearer '+this.cfg.token,'Accept':accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}},
+  async repo(){const r=await fetch(this.base(),{redirect:'error',headers:this.h(),cache:'no-store'});if(!r.ok)throw await ghErr(r);return r.json()},
+  async verify(){
+    const r=await this.repo();
+    if(r.owner.login.toLowerCase()!==this.cfg.owner||r.name.toLowerCase()!==this.cfg.repo.toLowerCase()||r.private!==true)throw new Error('仓库身份或私有状态不符，已停止同步。')
+  },
+  async get(){
+    await this.verify();
+    const q='?ref='+encodeURIComponent(this.cfg.branch);
+    const r=await fetch(this.url()+q,{redirect:'error',headers:this.h(),cache:'no-store'});
+    if(r.status===404)throw new Error('未找到计划文件，请检查仓库和令牌权限。');
+    if(!r.ok)throw await ghErr(r);
+    const j=await r.json();let text;
+    if(j.encoding==='base64'&&j.content)text=b64dec(j.content);
+    else{const r2=await fetch(this.url()+q,{redirect:'error',headers:this.h('application/vnd.github.raw+json'),cache:'no-store'});if(!r2.ok)throw await ghErr(r2);text=await r2.text()}
+    return {data:normalize(JSON.parse(text)),sha:j.sha}},
+  async put(data,sha,message){
+    await this.verify();
+    if(!sha)throw new Error('缺少版本号，请先读取最新数据。');
+    const body={message:'Update planner',content:b64enc(JSON.stringify(data,null,1)+'\n'),branch:this.cfg.branch};if(sha)body.sha=sha;
+    const r=await fetch(this.url(),{redirect:'error',method:'PUT',headers:Object.assign(this.h(),{'Content-Type':'application/json'}),body:JSON.stringify(body)});
+    if(!r.ok)throw await ghErr(r);return (await r.json()).content.sha}
+};
+async function ghErr(r){let m='';try{m=(await r.json()).message||''}catch(e){}const e=new Error(m||('HTTP '+r.status));e.status=r.status;return e}
+const cfgKey=c=>c?[c.owner,c.repo,c.branch,c.path].join('/'):'';
+
+const Sync={mode:'none',sha:null,base:null,status:'none',msg:'',lastAt:'',pending:false,pushing:false,again:false,timer:null,acts:[],
+  cache(){ls.set(CACHE_KEY,{key:cfgKey(GH.cfg),D,base:this.base,sha:this.sha,dirty:this.pending})},
+  changed(act){
+    if(this.mode==='preview'){ls.set(PREVIEW_KEY,D);this.status='local';this.lastAt=nowHM();paintSync();return}
+    if(this.mode!=='github')return;
+    this.pending=true;if(act&&!this.acts.includes(act))this.acts.push(act);
+    this.cache();if(!this.pushing)this.status='dirty';paintSync();
+    clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
+  async push(){
+    if(this.mode!=='github')return;
+    if(this.pushing){this.again=true;return}
+    if(!this.pending){this.status='ok';paintSync();return}
+    clearTimeout(this.timer);this.pushing=true;this.status='saving';paintSync();
+    const acts=this.acts.splice(0);const msg='plans: '+(acts.slice(0,4).join('、')||'更新');
+    try{
+      for(let attempt=0;;attempt++){
+        const snap=clone(D);
+        try{const sha=await GH.put(snap,this.sha,msg);this.sha=sha;this.base=snap;this.pending=!same(D,snap);
+          this.status=this.pending?'dirty':'ok';this.lastAt=nowHM();this.cache();break}
+        catch(e){
+          if((e.status===409||e.status===422)&&attempt<3){
+            const remote=await GH.get();
+            if(remote.missing){this.sha=null;continue}
+            D=adopt(merge3(this.base,D,remote.data));this.base=remote.data;this.sha=remote.sha;reindex();renderSoft();continue}
+          throw e}
+      }
+    }catch(e){
+      this.acts.unshift(...acts);this.msg=e.message||'';
+      this.status=(e.status===401||e.status===403)?'auth':(navigator.onLine===false||!e.status)?'offline':'error';
+    }finally{this.pushing=false;paintSync();
+      if(this.again){this.again=false;if(this.pending){clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),800)}}}
+  },
+  async refresh(){
+    if(this.mode!=='github'||this.pushing)return;
+    try{const remote=await GH.get();if(this.pushing||remote.sha===this.sha)return;
+      D=adopt(this.pending?merge3(this.base,D,remote.data):remote.data);this.base=remote.data;this.sha=remote.sha;
+      reindex();this.cache();this.status=this.pending?'dirty':'ok';this.lastAt=nowHM();paintSync();renderSoft();
+      if(this.pending)this.push();
+    }catch(e){}
+  }
+};
+function paintToday(){const e=document.getElementById('today-line');if(e)e.textContent='今天 '+TODAY_ISO.replace(/-/g,'.')+' · '+CUR_WK.slice(0,5)+wkName(CUR_WK)}
+function paintSync(){
+  const b=document.getElementById('sync');const s=Sync.status;b.dataset.s=s;
+  b.textContent={none:'—',local:'本地预览',ok:'已同步 '+Sync.lastAt,dirty:'待保存…',saving:'保存中…',offline:'离线，保留本页并重试',auth:'Token 失效',error:'同步出错，点我重试'}[s]||s;
+  b.title=Sync.msg||'';
+}
+
+/* ============================== mutations ============================== */
+function commit(act){reindex();Sync.changed(act);render()}
+/* ticking a box: save now, re-sort a beat later so the check animation is seen before the row slides away
+   (and never while the user is typing somewhere — renderSoft waits for the field to lose focus) */
+let soonT=0;
+function commitSoon(act){reindex();Sync.changed(act);clearTimeout(soonT);soonT=0;if(!Motion.ok()){render();return}soonT=setTimeout(()=>{soonT=0;renderSoft()},420)}
+function setDone(id,on){const t=todoById(id);if(!t)return;t.done=on;
+  if(on){t.doneAt=TODAY_ISO;addLog(t.item,'完成：'+t.t,{auto:true,todo:t.id})}
+  else{t.doneAt='';D.logs=D.logs.filter(l=>!(l.auto&&l.todo===id))}}
+function addTodo(item,t,ddl,wk){const td={id:uid(),item,t,ddl:ddl||'',done:false,created:TODAY_ISO};D.todos.push(td);if(wk)ensureWeek(wk).plan.push(td.id);return td}
+function deleteTodo(id){const t=todoById(id);if(!t)return;
+  const used=Object.values(D.weeks).some(w=>(w.plan||[]).includes(id));
+  if(used)t.del=true;else D.todos=D.todos.filter(x=>x.id!==id);
+  D.logs=D.logs.filter(l=>!(l.auto&&l.todo===id))}
+function nextProjId(){for(let c=65;c<91;c++){const id=String.fromCharCode(c);if(!itemById(id))return id}return 'P'+uid()}
+
+/* ============================== components ============================== */
+/* Layering: every item, group and note is a collapsible "window". Collapsed state lives in U.exp
+   (per device). Bodies are always rendered but hidden, so search can find and open them. */
+const isHidden=k=>!!(D.hidden&&D.hidden[k]);
+const isOpen=(k,def)=>k in U.exp?!!U.exp[k]:!!def;
+const hasContent=h=>/<(input|textarea|select|button)\b/.test(h)||h.replace(/<[^>]+>/g,'').trim()!=='';
+const AREA_TAB={research:['research',''],exp:['exp',''],intern:['exp',''],visit:['exp',''],admin:['admin',''],career:['dim',''],profile:['dim',''],expo:['dim',''],net:['dim',''],talk:['dim',''],service:['dim',''],step:['think','full']};
+const plain=s=>String(s||'').replace(/\*\*/g,'');
+const ST_TONE={Pushing:'active','进行中':'active','参与中':'active','合作中':'active',Submitting:'hot','In submission':'hot','面试中':'hot','申请中':'hot','已投递':'hot','已提交':'hot',Maintaining:'good',Offer:'good','已确定':'good','有结果':'good','完成':'good',Done:'good','保持联系':'good',Starting:'prep','准备中':'prep','联系中':'prep','聊过':'prep'};
+function stSel(it){const v=st(it);const opts=SETS[setOf(it)];return `<select class="pill st" data-tone="${ST_TONE[v]||'mute'}" data-act="st" data-id="${esc(it.id)}" aria-label="状态：${esc(it.title)}">${(opts.includes(v)?opts:[v,...opts]).map(k=>`<option${k===v?' selected':''}>${esc(k)}</option>`).join('')}</select>`}
+function dueBadge(t){if(t.done||!t.ddl)return '';const n=daysTo(t.ddl);if(n===null)return '';
+  if(n<0)return `<span class="due over">逾期 ${-n} 天</span>`;if(n===0)return `<span class="due over">今天</span>`;
+  return `<span class="due ${n<=7?'soon':'later'}">${n<=7?'还剩 '+n+' 天':mdShort(t.ddl)}</span>`}
+function itemChip(it){const [tab,sub]=tabFor(it);return `<button class="ichip" type="button" data-act="goto" data-tab="${tab}" data-sub="${sub}" data-target="it-${esc(it.id)}" title="${esc(label(it))}">${esc(label(it))}</button>`}
+function wkBtn(t,wk){const on=inWeek(t.id,wk);return `<button type="button" class="wkb${on?' on':''}" data-act="wk-toggle" data-id="${esc(t.id)}" data-v="${wk}" aria-pressed="${on}" title="${on?'从这周计划移除':'加入这周计划'}">${on?(wk===CUR_WK?'本周':'已排'):'+本周'}</button>`}
+/* the rest of a to-do or weekly row after its text (2026-12-02, user: the badges did not line up and the task text
+   was squeezed), in one box: the project chip, the status (DDL or 每周) and the toggles (本周, 重点), the last two in
+   boxes of their own so they line up row under row; the other actions are not in it and take no room while unused
+   (see .td.ln in the styles) */
+const lineEnd=(chip,info,tog)=>chip||info||tog?`<span class="td-s">${chip}${info?`<span class="td-i">${info}</span>`:''}${info||tog?`<span class="td-g">${tog}</span>`:''}</span>`:'';
+function todoLine(t,ctx,o={}){
+  const it=itemById(t.item);const cid=`cb-${ctx}-${t.id}`;const wk=o.wk||CUR_WK;
+  const ddl=o.noDdl?'':(t.ddl||T.ddlOpen[t.id])?`<input type="date" id="dd-${ctx}-${t.id}" class="ddl" data-act="ddl" data-id="${esc(t.id)}" value="${esc(t.ddl||'')}" aria-label="DDL：${esc(t.t)}">`:(t.done?'':`<button type="button" class="wkb" data-act="ddl-open" data-id="${esc(t.id)}" data-v="${ctx}">DDL</button>`);
+  const inW=!o.noWeek&&!t.del&&inWeek(t.id,wk);const foc=o.focus&&isFocus(wk,t.id);
+  return `<div class="td ln${t.done?' done':''}${foc?' focus':''}"${o.find?' data-find':''}>
+    <input type="checkbox" id="${cid}" data-act="done" data-id="${esc(t.id)}"${t.done?' checked':''} aria-label="完成：${esc(t.t)}">
+    ${T.editTodo===ctx+':'+t.id?`<form class="td-edit" data-form="todo-edit"><textarea class="field" rows="1" id="te-${ctx}-${t.id}" name="t" aria-label="修改 To-Do" data-edit="todo" data-key="${ctx}:${esc(t.id)}" data-id="${esc(t.id)}" autocomplete="off">${esc(t.t)}</textarea></form>`
+      :`<button type="button" class="td-t" data-act="todo-edit" data-id="${esc(t.id)}" data-v="${ctx}" title="点击修改"><span class="tx">${md(t.t)}</span>${t.del?' <span class="tag">已删除</span>':''}</button>`}
+    ${lineEnd(o.chip&&it?itemChip(it):'',dueBadge(t),`${inW?wkBtn(t,wk):''}${foc?focBtn(t.id,wk,true):''}${o.focus?'':focTag(t.id)}`)}
+    <span class="act">${o.focus&&!foc&&!t.done?focBtn(t.id,wk,false):''}${ddl}${o.noWeek||t.del||inW||t.done?'':wkBtn(t,wk)}${o.remove?`<button class="x" type="button" data-act="wk-remove" data-id="${esc(t.id)}" data-v="${o.wk}" aria-label="移出这周计划" title="移出这周">−</button>`:''}${t.done||t.del?'':`<button type="button" class="wkb" data-act="to-weekly" data-id="${esc(t.id)}" title="改成每周任务">↻每周</button>`}${o.noDel||t.del?'':`<button class="x" type="button" data-act="todo-del" data-id="${esc(t.id)}" aria-label="删除 To-Do：${esc(t.t)}">×</button>`}</span><button class="more" type="button" data-act="more" aria-label="更多操作">⋯</button>
+  </div>`}
+/* weekly tasks: belong to an item, show up every week, done state kept per week */
+const isFocus=(wk,id)=>!!(D.weeks[wk]&&D.weeks[wk].focus&&D.weeks[wk].focus[id])&&(!todoById(id)||inWeek(id,wk));
+const focBtn=(id,wk,on)=>`<button type="button" class="wkb foc${on?' on':''}" data-act="focus" data-id="${esc(id)}" data-v="${wk}" aria-pressed="${on}" title="${on?'取消这周重点':'设为这周重点'}">${on?'✦ 重点':'✦ 设为重点'}</button>`;
+const focTag=id=>isFocus(CUR_WK,id)?'<span class="tag foc">✦ 本周重点</span>':'';
+const byDdl=(a,b)=>{const x=a.ddl||'9999',y=b.ddl||'9999';return x<y?-1:x>y?1:0};
+const recOn=(wk,id)=>!!(D.weeks[wk]&&D.weeks[wk].rec&&D.weeks[wk].rec[id]);
+/* a ticked week is a record of its own, weeks[wk].rec[id] = {d, t, item}: editing, deleting or converting the series later never changes it.
+   Older ticks are only a date; they get their copy of the text the first time the series changes. */
+const recOf=(wk,id)=>{const r=D.weeks[wk]&&D.weeks[wk].rec&&D.weeks[wk].rec[id];return !r?null:isObj(r)?r:{d:typeof r==='string'?r:''}};
+function freezeRec(wk,id,t,item){const W=D.weeks[wk];const r=W&&W.rec&&W.rec[id];if(r&&!(isObj(r)&&r.t))W.rec[id]={d:typeof r==='string'?r:(isObj(r)&&r.d)||'',t,item}}
+const freezeSeries=(it,w)=>{for(const wk of Object.keys(D.weeks))freezeRec(wk,w.id,w.t,it.id)};
+/* a weekly task can be skipped for one week (weeks[wk].skip[id]) without touching the series before or after */
+const skipOn=(wk,id)=>!!(D.weeks[wk]&&D.weeks[wk].skip&&D.weeks[wk].skip[id]);
+/* the weekly lines of one week: each live series (a ticked week shows its own copy of the text), plus ticked weeks of series deleted since */
+const weeklyFor=(wk,all)=>{const end=weekRange(wk)[1];const seen=new Set();
+  const out=D.items.flatMap(it=>(it.weekly||[]).filter(w=>recOn(wk,w.id)||(!w.created||w.created<=end)&&(all||!skipOn(wk,w.id))).map(w=>{seen.add(w.id);const r=recOf(wk,w.id);return {it,iid:it.id,w:r&&r.t?Object.assign({},w,{t:r.t}):w}}));
+  for(const id of Object.keys((D.weeks[wk]&&D.weeks[wk].rec)||{})){const r=recOf(wk,id);if(!seen.has(id)&&r.t)out.push({it:itemById(r.item),iid:r.item||'',w:{id,t:r.t,gone:true}})}
+  return out};
+function weeklyLine(it,w,ctx,o={}){const wk=o.wk||CUR_WK;const on=recOn(wk,w.id);const sk=!on&&skipOn(wk,w.id);const cid=`wr-${ctx}-${w.id}`;const foc=o.focus&&isFocus(wk,w.id);const iid=it?it.id:'';
+  const rec=!!o.wk&&on;  // a ticked line in the week plan is that week's record: editing it changes only that week
+  const acts=`${o.focus&&!foc&&!on?focBtn(w.id,wk,false):''}${on||sk?'':`<button type="button" class="wkb" data-act="wkly-skip" data-id="${esc(w.id)}" data-v="${wk}" title="只是这周不做，之前和之后的周照常出现">这周跳过</button>`}${w.gone?'':`<button type="button" class="wkb" data-act="to-once" data-id="${esc(w.id)}" data-item="${esc(iid)}" title="改成一次性 To-Do（放进本周）">改为一次</button>`}${o.noDel||w.gone?'':`<button class="x" type="button" data-act="wkly-del" data-id="${esc(w.id)}" data-item="${esc(iid)}" aria-label="删除每周任务：${esc(w.t)}">×</button>`}`;
+  return `<div class="td ln${on?' done':''}${sk?' skipped':''}${foc?' focus':''}"${o.find?' data-find':''}>
+    <input type="checkbox" id="${cid}" data-act="rec" data-id="${esc(w.id)}" data-item="${esc(iid)}" data-v="${wk}"${on?' checked':''}${sk?' disabled':''} aria-label="这周完成：${esc(w.t)}">
+    ${T.editTodo===ctx+':'+w.id?`<form class="td-edit" data-form="todo-edit"><textarea class="field" rows="1" id="te-${ctx}-${w.id}" name="t" aria-label="${rec?'修改这周的记录':'修改每周任务'}" data-edit="wkly" data-key="${ctx}:${esc(w.id)}" data-id="${esc(w.id)}" data-item="${esc(iid)}"${rec?` data-rec="${wk}"`:''} autocomplete="off">${esc(w.t)}</textarea></form>`
+      :`<button type="button" class="td-t" data-act="todo-edit" data-id="${esc(w.id)}" data-v="${ctx}" title="${rec?'点击修改，只改这一周':'点击修改，完成过的周不变'}"><span class="tx">${md(w.t)}</span></button>`}
+    ${lineEnd(o.chip&&it?itemChip(it):'',`<span class="tag rep" title="${w.gone?'这个每周任务已删除，这周的完成记录保留':'每周自动出现'}">每周</span>${sk?'<span class="tag skip">这周跳过</span>':''}`,
+      `${sk?`<button type="button" class="wkb" data-act="wkly-unskip" data-id="${esc(w.id)}" data-v="${wk}" title="这周还是要做">恢复这周</button>`:''}${foc?focBtn(w.id,wk,true):''}${o.focus?'':focTag(w.id)}`)}
+    ${acts?`<span class="act">${acts}</span><button class="more" type="button" data-act="more" aria-label="更多操作">⋯</button>`:''}
+  </div>`}
+function todoAdd(it){return `<form class="add slim" data-form="todo-add" data-item="${esc(it.id)}">
+    <input type="text" class="field" id="add-t-${esc(it.id)}" name="t" placeholder="+ 添加 To-Do" aria-label="新 To-Do" required>
+    <input type="date" class="field" id="add-d-${esc(it.id)}" name="d" aria-label="DDL（可选）">
+    <label class="rep-l" title="每周自动出现一次，每周单独打勾"><input type="checkbox" name="rep" id="add-r-${esc(it.id)}"> 每周</label>
+    <button class="btn sm" type="submit">添加</button></form>`}
+function logPart(it){
+  const logs=D.logs.filter(l=>l.item===it.id).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);const k='log:'+it.id;const open=isOpen(k);
+  return `<div class="sub-x${open?' open':''}" data-key="${k}">
+    <div class="it-row"><button class="mini-h" type="button" data-act="exp" data-id="${k}" aria-expanded="${open}"><span class="car"></span>进展记录 <span class="cnt">${logs.length||''}</span></button>
+      ${!open&&logs[0]?`<span class="lastlog"><span class="d">${esc(mdShort(logs[0].d))}</span>${md(logs[0].t)}</span>`:''}</div>
+    <div class="xb"${open?'':' hidden'}>
+      <form class="add slim" data-form="log-add" data-item="${esc(it.id)}">
+        <input type="date" class="field" name="d" id="log-d-${esc(it.id)}" value="${TODAY_ISO}" aria-label="日期">
+        <input type="text" class="field" name="t" id="log-t-${esc(it.id)}" placeholder="推进了什么、卡在哪、下一步" aria-label="进展" required>
+        <button class="btn sm" type="submit">记录</button></form>
+      <div class="log">${logs.map(l=>`<div class="log-e${l.auto?' auto':''}" data-find><span class="d">${esc(l.d)}</span><span class="t">${md(l.t)}</span><button class="x" type="button" data-act="log-del" data-id="${esc(l.id)}" aria-label="删除这条进展">×</button></div>`).join('')}</div>
+    </div></div>`}
+function itemEdit(it){
+  return `<form class="edit" data-form="item-edit" data-id="${esc(it.id)}">
+    <label>名称<input class="field" name="title" id="ie-title-${esc(it.id)}" value="${esc(it.title)}" required></label>
+    ${it.kind==='proj'?`<label>目标会议 / 期刊<input class="field" name="target" id="ie-target-${esc(it.id)}" value="${esc(it.target||'')}"></label>
+      <label>人员（每行一条）<textarea class="field" name="people" id="ie-people-${esc(it.id)}">${esc(it.people||'')}</textarea></label>
+      <label>笔记（「- 」开头为列表）<textarea class="field code" name="notes" id="ie-notes-${esc(it.id)}">${esc(it.notes||'')}</textarea></label>`
+    :`<label>说明<textarea class="field" name="sub" id="ie-sub-${esc(it.id)}">${esc(it.sub||'')}</textarea></label>`}
+    <div class="btnrow"><button class="btn" type="submit">保存</button><button class="btn ghost" type="button" data-act="item-edit-cancel">取消</button></div>
+  </form>`}
+/* one tracked item: a single line when collapsed */
+function itemView(it,o={}){
+  const id=esc(it.id);
+  if(T.editItem===it.id)return `<div class="it open" id="it-${id}"><div class="xb">${itemEdit(it)}</div></div>`;
+  const todos=todosOf(it);const openT=todos.filter(t=>!t.done);const wkly=it.weekly||[];const wOpen=wkly.filter(w=>!recOn(CUR_WK,w.id)&&!skipOn(CUR_WK,w.id)).length;
+  const next=openT.filter(t=>t.ddl).sort((a,b)=>a.ddl<b.ddl?-1:1)[0];
+  const exp=isOpen(it.id);const proj=it.kind==='proj';
+  const stu=studentsOf(it);
+  const body=(stu.length?`<div class="meta" data-find>学生：${esc(stu.join('、'))}</div>`:'')+(proj?`${(it.people||'').split('\n').filter(Boolean).map(l=>`<div class="meta" data-find>${md(l)}</div>`).join('')}${it.notes?`<div class="notes">${renderText(it.notes)}</div>`:''}`
+    :(it.sub?`<div class="row-sub">${renderText(it.sub)}</div>`:''));
+  return `<div class="it${exp?' open':''}${proj?' proj':''}" id="it-${id}" data-key="${id}">
+    <div class="it-row">
+      <button class="it-h" type="button" data-act="exp" data-id="${id}" aria-expanded="${exp}"><span class="car"></span>${proj?`<span class="proj-id">${id}</span>`:''}<span class="it-t" data-find>${esc(it.title)}</span>${proj&&it.target?`<span class="tgt">${esc(it.target)}</span>`:''}</button>
+      <span class="it-side"><span class="it-meta">${it.kind==='person'?ageBadge(it.last,30,90):''}${openT.length+wOpen?`<span>${openT.length+wOpen} 项</span>`:''}${next?dueBadge(next):''}</span>${o.star?`<button class="star${it.sel?' on':''}" type="button" data-act="sel" data-id="${id}" aria-pressed="${!!it.sel}" title="${it.sel?'取消 Selected':'标为 Selected'}">${it.sel?'★':'☆'}</button>`:''}${o.noStatus?'':stSel(it)}</span>
+    </div>
+    <div class="xb"${exp?'':' hidden'}>
+      ${body}
+      <div class="todos">${[false,true].map(fin=>wkly.filter(w=>recOn(CUR_WK,w.id)===fin).map(w=>weeklyLine(it,w,it.area)).join('')+todos.filter(t=>!!t.done===fin).sort(byDdl).map(t=>todoLine(t,it.area,{})).join('')).join('')}</div>
+      ${todoAdd(it)}
+      ${it.kind==='person'?`<div class="row-foot"><button class="btn ghost sm" type="button" data-act="met" data-id="${id}">今天联系了</button><span class="small muted">上次联系</span><input type="date" class="ddl" id="last-${id}" data-act="last" data-id="${id}" value="${esc(it.last||'')}" aria-label="上次联系日期"></div>`:''}
+      ${logPart(it)}
+      ${o.extra||''}
+      ${o.noEdit?'':`<div class="row-foot"><button class="linkbtn muted" type="button" data-act="item-edit" data-id="${id}">编辑</button><button class="linkbtn danger" type="button" data-act="item-del" data-id="${id}">删除</button></div>`}
+    </div>
+  </div>`}
+function addForm(area,kind,ph){
+  const key=area+'|'+kind;if(T.adding!==key)return '';
+  return `<form class="edit" data-form="item-add" data-area="${area}" data-kind="${kind}">
+    <label>名称<input class="field" name="title" id="na-title-${key}" placeholder="${esc(ph||'')}" required></label>
+    <label>${kind==='proj'?'目标会议 / 期刊':'说明（可选）'}<input class="field" name="sub" id="na-sub-${key}"></label>
+    <div class="btnrow"><button class="btn" type="submit">添加</button><button class="btn ghost" type="button" data-act="add-cancel">取消</button></div>
+  </form>`}
+const addBtn=(area,kind,txt)=>`<button class="btn ghost sm" type="button" data-act="add-open" data-v="${area}|${kind}">${txt}</button>`;
+function itemList(list,area,kind,ph,o){return `${addForm(area,kind,ph)}${list.length?`<div class="list-i">${list.map(it=>itemView(it,o)).join('')}</div>`:''}`}
+/* Selected / 全部 switch for a project list */
+function selList(key,list,area,kind,ph){
+  const anySel=list.some(it=>it.sel);const view=U.selView[key]||(anySel?'sel':'all');
+  const shown=view==='sel'?list.filter(it=>it.sel):list;
+  return {switch:filterChips('selview:'+key,view,[['sel','Selected'],['all','全部']]),
+    body:itemList(shown,area,kind,ph,{star:true})+(view==='sel'&&!shown.length?'<p class="blank">还没有 Selected 的项目，切到「全部」点 ☆ 标记。</p>':'')}}
+/* a collapsible group with a heading; o.hide makes it deletable */
+function group(key,title,body,o={}){
+  if(o.hide&&isHidden(o.hide))return '';
+  if(!hasContent(body))return '';
+  const open=isOpen(key,!o.closed);
+  return `<section class="grp-s${open?' open':''}" data-key="${key}"${o.id?` id="${o.id}"`:''}>
+    <div class="grp-hd"><button class="grp-btn" type="button" data-act="exp" data-id="${key}" data-def="${o.closed?0:1}" aria-expanded="${open}"><span class="car"></span><h2>${title}</h2>${o.count!=null?`<span class="cnt">${o.count}</span>`:''}</button>
+      <div class="aside">${o.aside||''}${o.hide?`<button class="wx" type="button" data-act="hide" data-id="${esc(o.hide)}" data-v="${esc(plain(title))}" aria-label="删除：${esc(plain(title))}" title="删除这个窗口">×</button>`:''}</div></div>
+    <div class="xb"${open?'':' hidden'}>${body}</div></section>`}
+function blockBody(id,b){
+  if(b.type==='checks')return String(b.text||'').split('\n').filter(s=>s.trim()).map(s=>{const k='blk:'+id+':'+hash(s.trim());const on=!!D.checks[k];
+    return `<label class="lc${on?' done':''}" data-find><input type="checkbox" data-act="check" data-id="${k}"${on?' checked':''}><span>${md(s.trim())}</span></label>`}).join('');
+  if(b.type==='formula'){const cells=[],notes=[];
+    for(const s of String(b.text||'').split('\n').filter(x=>x.trim())){const m=/^\s*(\d+)\s*\|\s*([^|]*)\|?\s*(.*)$/.exec(s);if(m)cells.push(m);else notes.push(s)}
+    return `<div class="formula">${cells.map(m=>`<div class="fx" data-find><b>${esc(m[1])}</b><span>${md(m[2].trim())}</span><small>${md(m[3])}</small></div>`).join('')}</div>${notes.map(n=>`<p class="para small muted" data-find>${md(n)}</p>`).join('')}`}
+  return renderText(b.text)}
+/* a note (text block) as a collapsible card */
+function note(id,o={}){
+  const b=D.blocks[id];if(!b||isHidden('blk:'+id))return '';
+  if(T.editBlock===id)return `<div class="it open"><div class="xb"><form class="edit" data-form="blk" data-id="${id}">
+    <label>标题<input class="field" name="title" id="blk-title-${id}" value="${esc(b.title)}"></label>
+    <label>内容<textarea class="field code" name="text" id="blk-text-${id}" rows="${Math.min(22,Math.max(5,(b.text||'').split('\n').length+2))}">${esc(b.text)}</textarea></label>
+    <p class="hint">${b.type==='checks'?'每行一项。':b.type==='formula'?'「数字 | 标题 | 说明」一行一格，其余行是备注。':'「- 」开头是列表，「  - 」是子项，「=> a → b」画成链条。**加粗**，[文字](链接)。'}</p>
+    <div class="btnrow"><button class="btn" type="submit">保存</button><button class="btn ghost" type="button" data-act="blk-cancel">取消</button></div></form></div></div>`;
+  const k='blk:'+id;const open=isOpen(k,o.open);
+  return `<div class="it note${open?' open':''}" id="b-${id}" data-key="${k}">
+    <div class="it-row"><button class="it-h" type="button" data-act="exp" data-id="${k}" data-def="${o.open?1:0}" aria-expanded="${open}"><span class="car"></span><span class="it-t" data-find>${esc(b.title)}</span>${b.badge?`<span class="rank">${esc(b.badge)}</span>`:''}</button></div>
+    <div class="xb"${open?'':' hidden'}>${blockBody(id,b)||'<p class="blank">空。</p>'}
+      <div class="row-foot"><button class="linkbtn muted" type="button" data-act="blk-edit" data-id="${id}">编辑</button><button class="linkbtn danger" type="button" data-act="hide" data-id="${k}" data-v="${esc(b.title)}">删除</button></div></div>
+  </div>`}
+const notes=(ids,o)=>{const h=ids.map(id=>note(id,o)).join('');return h?`<div class="list-i">${h}</div>`:''};
+function filterChips(act,cur,opts){return `<div class="chips" role="group">${opts.map(([k,l])=>`<button class="chipbtn" type="button" data-act="${act}" data-v="${esc(k)}" aria-pressed="${cur===k}">${esc(l)}</button>`).join('')}</div>`}
+function convCard(c,items){
+  if(T.editConv===c.id)return convForm(c);
+  return `<article class="conv box"><header class="conv-h"><span class="who">${esc(c.who)}</span>${c.date?`<span class="date">${esc(c.date)}</span>`:''}
+    <span style="margin-left:auto;display:flex;gap:10px;align-items:center"><button class="linkbtn muted" type="button" data-act="conv-edit" data-id="${esc(c.id)}">编辑</button><button class="linkbtn danger" type="button" data-act="conv-del" data-id="${esc(c.id)}">删除</button></span></header>
+  <ul class="list">${items.map(x=>`<li data-find>${md(x.t)}${x.sub&&x.sub.length?`<ul class="list">${x.sub.map(s=>`<li>${md(s)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul></article>`}
+function convToText(c){return (c.items||[]).map(x=>`- ${x.t}${(x.tags||[]).map(t=>' #'+(TAGS[t]||t)).join('')}`+((x.sub||[]).map(s=>`\n  - ${s}`).join(''))).join('\n')}
+function textToConvItems(text){const out=[];
+  for(const raw of String(text||'').split('\n')){if(!raw.trim())continue;
+    const m=/^(\s*)[-*]?\s*(.*)$/.exec(raw);const sub=m[1].length>=2&&out.length;let t=m[2];
+    if(sub){out[out.length-1].sub.push(t.trim());continue}
+    const tags=[];t=t.replace(/#(\S+)/g,(all,g)=>{const c=TAGCODE[g.toLowerCase()]||TAGCODE[g];if(c){if(!tags.includes(c))tags.push(c);return ''}return all}).trim();
+    out.push({t,sub:[],tags})}
+  return out}
+function convForm(c){const isNew=!c;c=c||{id:'new',who:'',date:'',items:[]};
+  return `<form class="edit conv" data-form="conv" data-id="${esc(c.id)}">
+    <label>和谁<input class="field" name="who" id="cv-who-${esc(c.id)}" value="${esc(c.who)}" required></label>
+    <label>日期（如 10.22）<input class="field" name="date" id="cv-date-${esc(c.id)}" value="${esc(c.date)}"></label>
+    <label>要点（每行一条；两个空格开头是子项；行尾可加 #研究 #实习 #职业 等标签，用来筛选）<textarea class="field code" name="text" id="cv-text-${esc(c.id)}" rows="7">${esc(convToText(c))}</textarea></label>
+    <div class="btnrow"><button class="btn" type="submit">${isNew?'添加':'保存'}</button><button class="btn ghost" type="button" data-act="conv-cancel">取消</button></div></form>`}
+function ageBadge(date,ok,warn){const n=date?-daysTo(date):null;const cls=n===null?'na':n<=ok?'ok':n<=warn?'warn':'bad';return `<span class="age ${cls}">${n===null?'未记录':n===0?'今天':n+' 天前'}</span>`}
+function freshRow(c){
+  return `<div class="fr" data-find><div class="fr-t">${esc(c.title)}${c.note?`<small>${md(c.note)}</small>`:''}</div>${ageBadge(c.date,30,90)}
+    <span class="act"><input type="date" class="ddl" id="ch-${esc(c.id)}" data-act="ch-date" data-id="${esc(c.id)}" value="${esc(c.date||'')}" aria-label="${esc(c.title)} 上次更新日期"></span>
+    <button class="linkbtn" type="button" data-act="ch-today" data-id="${esc(c.id)}">今天更新了</button></div>`}
+const pageHead=(title,aside)=>`<div class="page-h"><h1>${title}</h1>${aside?`<div class="aside">${aside}</div>`:''}</div>`;
+
+/* ============================== panels ============================== */
+function renderWeek(){
+  const wk=headOf(U.week||CUR_WK);const W=week(wk);const [mon,sun]=weekRange(wk);const [d0,d1]=weekDays(wk);
+  const isCur=wk===CUR_WK,isPast=wk<CUR_WK;
+  const plan=planIds(wk).map(todoById).filter(Boolean);
+  const allW=weeklyFor(wk);const openW=allW.filter(x=>!recOn(wk,x.w.id)),doneW=allW.filter(x=>recOn(wk,x.w.id));
+  const skippedW=weeklyFor(wk,true).filter(x=>skipOn(wk,x.w.id));
+  const done=plan.filter(t=>t.done).length+doneW.length,total=plan.length+allW.length;
+  const openPlan=plan.filter(t=>!t.done),donePlan=plan.filter(t=>t.done);
+  /* three cards (2026-11-30, user: the week plan is 科研, 经历 and one card for the rest): 杂事, 维度 and 思考 share
+     「其他」, their groups in tab order (lines of deleted items last); the tabs themselves stay as they are */
+  const CARDS=[['research','科研'],['exp','经历'],['rest','其他']];
+  const cardOf=it=>{const s=it&&secOf(it.area);return s==='research'||s==='exp'?s:'rest'};
+  const SEC_I=Object.fromEntries(SECTIONS.map(([s],i)=>[s,i]));const secRank=it=>it?SEC_I[secOf(it.area)]:SECTIONS.length;
+  const byArea={};const slot=(it,iid)=>{const a=cardOf(it);const A=byArea[a]=byArea[a]||{};return A[iid]=A[iid]||{w:[],t:[]}};
+  for(const x of allW)slot(x.it,x.iid).w.push(x.w);
+  for(const t of plan)slot(itemById(t.item),t.item).t.push(t);
+  /* in every group this week's focus lines come first, on their own: open ones before the rest, and done ones (which
+     still go to the end of the group) before the other done ones */
+  const entries=(it,g,fin,chip)=>[...g.w.filter(w=>recOn(wk,w.id)===fin).map(w=>({f:isFocus(wk,w.id),h:weeklyLine(it,w,'wk',{wk,noDel:true,find:true,focus:true,chip})})),
+    ...g.t.filter(t=>!!t.done===fin).sort(byDdl).map(t=>({f:isFocus(wk,t.id),h:todoLine(t,'wk',{wk,remove:true,noWeek:true,noDel:true,find:true,focus:true,chip})}))];
+  const focusFirst=es=>[...es.filter(e=>e.f),...es.filter(e=>!e.f)].map(e=>e.h).join('');
+  const lines=(it,g,fin,chip)=>focusFirst(entries(it,g,fin,chip));
+  const planHtml=CARDS.filter(([a])=>byArea[a]).map(([a,nm])=>{const groups=Object.entries(byArea[a]).sort(([x],[y])=>{const p=itemById(x),q=itemById(y);return secRank(p)-secRank(q)||byProj(p||{},q||{})});
+    let tot=0,dn=0;for(const [,g] of groups){tot+=g.w.length+g.t.length;dn+=g.w.filter(w=>recOn(wk,w.id)).length+g.t.filter(t=>t.done).length}
+    /* in 科研 every lead project keeps its own group; the participate projects share one, each line tagged with its project */
+    const part=a==='research'?groups.filter(([iid])=>{const it=itemById(iid);return it&&it.kind!=='proj'}):[];
+    /* in 其他 each module (杂事, 维度, 思考) starts with a small label in its own tab colour, so the modules stay apart */
+    let mod='';
+    return `<section class="box wk-area" data-c="${a}"><div class="wk-area-h"><span class="dot" aria-hidden="true"></span><h2>${nm}</h2><span class="cnt">${dn}/${tot}</span></div><div class="wk-prog" aria-hidden="true"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div>${
+    groups.filter(x=>!part.includes(x)).map(([iid,g])=>{const it=itemById(iid);const [tab,sub]=it?tabFor(it):['week',''];
+      const m=a==='rest'?(it?secOf(it.area):'gone'):'';const lab=m&&m!==mod?`<h3 class="wk-mod" data-c="${m}"><span class="dot" aria-hidden="true"></span>${m==='gone'?'已删除':SECNAME[m]}</h3>`:'';mod=m;
+      return `${lab}<div class="wk-it">${it?`<button class="wk-it-h" type="button" data-act="goto" data-tab="${tab}" data-sub="${sub}" data-target="it-${esc(it.id)}">${it.kind==='proj'?`<span class="proj-id">${esc(it.id)}</span>`:''}<span>${esc(it.kind==='promo'?label(it):it.title)}</span></button>`:'<span class="wk-it-h">已删除的条目</span>'}<div class="todos">${[false,true].map(fin=>lines(it,g,fin)).join('')}</div></div>`}).join('')}${
+    part.length?`<div class="wk-it wk-part"><button class="wk-it-h" type="button" data-act="goto" data-tab="research" data-sub="" data-target="r-collab"><span>Participate Project</span></button><div class="todos">${[false,true].map(fin=>focusFirst(part.flatMap(([iid,g])=>entries(itemById(iid),g,fin,true)))).join('')}</div></div>`:''}</section>`}).join('');
+  const prev=addWeeks(wk,-1);const carry=planIds(prev).map(todoById).filter(t=>t&&!t.done&&!t.del&&!inWeek(t.id,wk));
+  const open=liveTodos().filter(t=>!t.done&&!inWeek(t.id,wk));
+  const pickList=open.filter(t=>!U.pickArea||secOf(itemById(t.item).area)===U.pickArea);
+  const pickLine=t=>`<div class="td"><span class="td-t">${md(t.t)}</span>${itemChip(itemById(t.item))}${dueBadge(t)}<button class="btn ghost sm" type="button" data-act="wk-add" data-id="${esc(t.id)}" data-v="${wk}">加入</button></div>`;
+  const upcoming=liveTodos().filter(t=>!t.done&&t.ddl&&daysTo(t.ddl)<=14&&!inWeek(t.id,wk)).sort((a,b)=>a.ddl<b.ddl?-1:1);
+  const doneThisWeek=[...liveTodos().filter(t=>t.done&&t.doneAt&&t.doneAt>=mon&&t.doneAt<=sun),...doneW.map(x=>({t:x.w.t,doneAt:recOf(wk,x.w.id).d||mon,item:x.iid}))];
+  const logsThisWeek=D.logs.filter(l=>!l.auto&&l.d>=mon&&l.d<=sun&&itemById(l.item));
+  const others=Object.keys(D.weeks).filter(k=>k!==wk&&!HEAD[k]).sort().reverse();
+  const quick=`<form class="add slim" data-form="wk-quick" data-wk="${wk}">
+      <select class="field" id="wkq-item" name="item" aria-label="属于哪个条目">${SECTIONS.map(([a,nm])=>{const its=secItems(a);return its.length?`<optgroup label="${nm}">${its.map(it=>`<option value="${esc(it.id)}"${it.id===U.lastItem?' selected':''}>${esc(label(it))}</option>`).join('')}</optgroup>`:''}).join('')}</select>
+      <input type="text" class="field" id="wkq-t" name="t" placeholder="+ 新建 To-Do 放进这周" required aria-label="新 To-Do">
+      <input type="date" class="field" id="wkq-d" name="d" aria-label="DDL（可选）">
+      <label class="rep-l" title="每周自动出现一次"><input type="checkbox" name="rep" id="wkq-r"> 每周</label>
+      <button class="btn sm" type="submit">添加</button></form>`;
+  return `
+  <div class="wknav">
+    <button class="btn ghost sm" type="button" data-act="wk-go" data-v="${prev}" aria-label="上周">←</button>
+    <h1 class="wklabel">${isCur?'本周':isPast?'往期':'未来'} <span>${wkName(wk)} · ${mdShort(d0)}–${mdShort(d1)}${SPAN[wk]?` · ${Math.round((parseD(d1)-parseD(d0))/864e5)+1} 天`:''}</span></h1>
+    <button class="btn ghost sm" type="button" data-act="wk-go" data-v="${addWeeks(wk,1)}" aria-label="下周">→</button>
+    ${isCur?'':`<button class="btn sm" type="button" data-act="wk-go" data-v="${CUR_WK}">回到本周</button>`}
+  </div>
+  <div class="wkgrid">
+    <div class="stack">
+      <textarea class="field goal" id="wk-goals" data-wk="${wk}" data-field="goals" placeholder="这周最重要的事…" rows="2" aria-label="这周目标">${esc(W.goals||'')}</textarea>
+      <div class="plan-sum">
+        <div class="meter"><span>本周完成 ${done}/${total}</span><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div></div>
+        ${carry.length?`<button class="linkbtn" type="button" data-act="wk-carry" data-v="${wk}" title="只挪普通待办（还是同一条，不会新建）；每周任务本来就会自动出现">把上周没完成的 ${carry.length} 项移过来</button>`:''}
+      </div>
+      <div class="plan">${planHtml||'<p class="blank">这周还没有计划。</p>'}</div>
+      ${skippedW.length?`<div class="chips skip-l"><span class="hint">这周跳过的每周任务：</span>${skippedW.map(x=>`<span class="tag restore"><span>${esc(x.w.t)}</span><button class="linkbtn" type="button" data-act="wkly-unskip" data-id="${esc(x.w.id)}" data-v="${wk}">恢复</button></span>`).join('')}</div>`:''}
+
+
+
+
+    </div>
+    <aside class="stack">
+      <section class="box quick-box">${quick}</section>
+
+      ${upcoming.length?`<section class="box"><h2 class="h-sm">接下来两周到期</h2><div class="todos">${upcoming.map(t=>todoLine(t,'up',{chip:true,noDel:true,find:true})).join('')}</div></section>`:''}
+      ${doneThisWeek.length+logsThisWeek.length===0?'':group('wk-done','这周完成',`<div class="log">${[...doneThisWeek.map(t=>({d:t.doneAt,t:'✓ '+t.t,it:itemById(t.item)})),...logsThisWeek.map(l=>({d:l.d,t:l.t,it:itemById(l.item)}))].sort((a,b)=>a.d<b.d?1:-1).map(e=>`<div class="log-e"><span class="d">${esc(mdShort(e.d))}</span><span class="t">${md(e.t)}</span><span>${e.it?itemChip(e.it):''}</span></div>`).join('')||'<p class="blank">还没有。</p>'}</div>`,{closed:true,count:doneThisWeek.length+logsThisWeek.length})}
+      ${open.length===0?'':group('wk-pick',`从各分区挑选`,`${filterChips('pick-area',U.pickArea,[['','全部'],...SECTIONS])}<div class="todos">${pickList.map(pickLine).join('')||'<p class="blank">没有可挑选的 To-Do。</p>'}</div>`,{closed:true,count:open.length})}
+      ${group('wk-review','复盘',`<textarea class="field" id="wk-review" data-wk="${wk}" data-field="review" placeholder="做得好的、没做完的原因、下周要调整的…" rows="4">${esc(W.review||'')}</textarea>`,{closed:!W.review})}
+      ${others.length?group('wk-hist','往期周计划',`<div class="hist">${others.map(k=>{const w=week(k);const p=planIds(k).map(todoById).filter(Boolean);const kw=weeklyFor(k);const d=p.filter(t=>t.done).length+kw.filter(x=>recOn(k,x.w.id)).length;const pt=p.length+kw.length;const [m,s]=weekDays(k);
+        return `<button type="button" data-act="wk-go" data-v="${k}"><span class="w">${wkName(k)}<small>${mdShort(m)}–${mdShort(s)}</small></span><span class="g">${esc((w.goals||w.review||'').split('\n')[0]||'—')}</span><span class="s">完成 ${d}/${pt}</span></button>`}).join('')}</div>`,{closed:true,count:others.length}):''}
+    </aside>
+  </div>`;
+}
+
+/* students: who works on which project */
+const studentsOf=it=>(D.students||[]).filter(s=>(s.projects||[]).includes(it.id)).map(s=>s.name);
+function studentsSection(){
+  const projs=areaItems('research','proj'),parts=areaItems('research','collab');const list=D.students||[];
+  const row=s=>{
+    if(T.editStudent===s.id)return `<div class="stu"><form class="edit" data-form="student" data-id="${esc(s.id)}">
+      <label>名字<input class="field" name="name" id="stu-name-${esc(s.id)}" value="${esc(s.name)}" required></label>
+      <label>备注<input class="field" name="note" id="stu-note-${esc(s.id)}" value="${esc(s.note||'')}"></label>
+      <div class="btnrow"><button class="btn" type="submit">保存</button><button class="btn ghost" type="button" data-act="student-cancel">取消</button></div></form></div>`;
+    const mine=s.projects||[];
+    const lead=projs.map(p=>{const on=mine.includes(p.id);return `<button type="button" class="pchip${on?' on':''}" data-act="stu-proj" data-id="${esc(s.id)}" data-v="${esc(p.id)}" aria-pressed="${on}" title="${esc(label(p))}">${esc(p.id)}</button>`}).join('');
+    const partOn=parts.filter(p=>mine.includes(p.id)).map(p=>`<button type="button" class="pchip on wide" data-act="stu-proj" data-id="${esc(s.id)}" data-v="${esc(p.id)}" aria-pressed="true" title="取消分配：${esc(p.title)}">${esc(p.title)} ×</button>`).join('');
+    const avail=parts.filter(p=>!mine.includes(p.id));
+    return `<div class="stu" id="stu-${esc(s.id)}">
+      <div class="stu-h"><span class="stu-n" data-find>${esc(s.name)}</span>
+        <div class="pchips">${lead}${partOn}${avail.length?`<select class="pill" id="stu-add-${esc(s.id)}" data-act="stu-add" data-id="${esc(s.id)}" aria-label="给 ${esc(s.name)} 加合作项目"><option value="">+ 合作项目</option>${avail.map(p=>`<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('')}</select>`:''}</div>
+        <span class="act-r"><button class="pen" type="button" data-act="student-edit" data-id="${esc(s.id)}" aria-label="编辑 ${esc(s.name)}" title="编辑">✎</button><button class="wx" type="button" data-act="student-del" data-id="${esc(s.id)}" aria-label="删除 ${esc(s.name)}" title="删除">×</button></span></div>
+      ${s.note?`<p class="row-sub" data-find>${md(s.note)}</p>`:''}
+    </div>`};
+  const add=T.addingStudent?`<form class="edit" data-form="student-new"><label>名字<input class="field" name="name" id="stu-new" required></label>
+    <div class="btnrow"><button class="btn" type="submit">添加</button><button class="btn ghost" type="button" data-act="student-cancel">取消</button></div></form>`:'';
+  return group('r-stu','学生',`${add}${list.length?`<div class="box stus">${list.map(row).join('')}</div>`:'<p class="blank">还没有学生。</p>'}`,
+    {count:list.length,aside:`<button class="btn ghost sm" type="button" data-act="student-add">+ 添加</button>`})}
+function renderResearch(){
+  const projs=areaItems('research','proj'),cols=areaItems('research','collab');
+  const L=selList('lead',projs,'research','proj','例如：一个新的研究方向'),P=selList('part',cols,'research','collab','例如：某合作');
+  return `<div class="narrow stack">
+  ${pageHead('科研')}
+  ${group('r-proj','Lead Project',L.body||'<p class="blank">还没有。</p>',{count:projs.length,aside:L.switch+addBtn('research','proj','+ 添加')})}
+  ${group('r-collab','Participate Project',P.body||'<p class="blank">还没有。</p>',{id:'r-collab',count:cols.length,aside:P.switch+addBtn('research','collab','+ 添加')})}
+  ${studentsSection()}
+  ${group('r-ref','资料',notes(['hero','students','bottomline','authorship']),{closed:true})}
+  </div>`}
+function renderExp(){const its=areaItems('exp');return `<div class="narrow stack">
+  ${pageHead('经历',addBtn('exp','intern','+ 添加'))}
+  ${itemList(its,'exp','intern','例如：某公司实习、某组访问')}
+  ${group('e-ref','资料',notes(['intern_intro','visit_intro','postdoc']),{closed:true})}</div>`}
+function renderAdmin(){
+  const its=areaItems('admin');
+
+  return `<div class="narrow stack">
+  ${pageHead('杂事',addBtn('admin','todo','+ 杂事'))}
+  ${itemList(its,'admin','todo','例如：组会 slides、报销')}
+  ${group('a-ref','资料',notes(['dim_teaching']),{closed:true})}</div>`}
+
+/* 维度: the long-term assets besides papers — people, talks, visibility, service, funding */
+const PROMO_ST=['Maintaining','Submitting','In submission'];
+/* per-paper promotion checklist: only for papers that are out (Maintaining) or under review (Submitting) */
+function itemTodos(it,ctx,wk){wk=wk||CUR_WK;const wkly=it.weekly||[],todos=todosOf(it);
+  return [false,true].map(fin=>wkly.filter(w=>recOn(wk,w.id)===fin).map(w=>weeklyLine(it,w,ctx)).join('')+todos.filter(t=>!!t.done===fin).sort(byDdl).map(t=>todoLine(t,ctx,{})).join('')).join('')}
+function promoCard(p){
+  const tpl=D.launchTpl||[];const keys=tpl.flatMap((g,gi)=>g.items.map((_,ii)=>`launch:${p.id}:${gi}:${ii}`));const n=keys.filter(k=>D.checks[k]).length;
+  const k='promo:'+p.id;const open=isOpen(k);const pi=itemById('pr-'+p.id);
+  const nOpen=pi?todosOf(pi).filter(t=>!t.done).length+(pi.weekly||[]).filter(w=>!recOn(CUR_WK,w.id)).length:0;
+  const addForm=pi?todoAdd(pi):`<form class="add slim" data-form="promo-add" data-paper="${esc(p.id)}">
+    <input type="text" class="field" id="add-t-pr-${esc(p.id)}" name="t" placeholder="+ 添加宣传 To-Do" aria-label="新的宣传 To-Do" required>
+    <input type="date" class="field" id="add-d-pr-${esc(p.id)}" name="d" aria-label="DDL（可选）">
+    <label class="rep-l"><input type="checkbox" name="rep" id="add-r-pr-${esc(p.id)}"> 每周</label>
+    <button class="btn sm" type="submit">添加</button></form>`;
+  return `<div class="it${open?' open':''}" id="promo-${esc(p.id)}" data-key="${k}">
+    <div class="it-row"><button class="it-h" type="button" data-act="exp" data-id="${k}" aria-expanded="${open}"><span class="car"></span><span class="proj-id">${esc(p.id)}</span><span class="it-t" data-find>${esc(p.title)}</span><span class="tgt">${esc(st(p))}</span></button>
+      <span class="it-meta">${nOpen?`<span>${nOpen} 项</span>`:''}<span>清单 ${n}/${keys.length}</span></span></div>
+    <div class="xb"${open?'':' hidden'}>
+      <div class="promo-todos"${pi?` id="it-${esc(pi.id)}"`:''}><div class="k">宣传 To-Do</div><div class="todos">${pi?itemTodos(pi,'expo'):''}</div>${addForm}</div>
+      ${tpl.map((g,gi)=>`<div class="grp"><div class="grp-k">${esc(g.g)}</div>${g.items.map((x,ii)=>{const ck=`launch:${p.id}:${gi}:${ii}`;const on=!!D.checks[ck];return `<label class="lc${on?' done':''}"><input type="checkbox" data-act="check" data-id="${ck}"${on?' checked':''}><span>${md(x)}</span></label>`}).join('')}</div>`).join('')}
+    </div>
+  </div>`}
+/* 维度: the long-term assets besides papers — people, talks & reviewing, visibility, funding */
+function renderDim(){
+  const net=areaItems('net'),talk=[...areaItems('talk'),...areaItems('service')],fund=[...areaItems('profile'),...areaItems('career')];
+  const promo=areaItems('research','proj').filter(p=>PROMO_ST.includes(st(p)));
+  const letters=isHidden('w:letters')?'':`<div class="box"><div class="box-h"><h3>推荐信 × 3</h3></div>${[0,1,2].map(i=>`<div class="slot"><b>${i+1}</b><input class="field" id="letter-${i}" data-act="letter" data-id="${i}" value="${esc(D.letters[i]||'')}" aria-label="推荐信 ${i+1}"></div>`).join('')}</div>`;
+  const ops=areaItems('expo').filter(x=>x.kind!=='promo');
+  return `<div class="narrow stack">
+  ${pageHead('维度')}
+  ${group('d-net','人脉 · 圈子',`${letters}${itemList(net,'net','person','例如：某位想认识的老师')}${notes(['connection'])}`,{count:net.length,aside:addBtn('net','person','+ 添加')})}
+  ${group('d-fund','奖项 · Fellowship',itemList(fund,'profile','app','例如：某 fellowship')||'<p class="blank">还没有。</p>',{count:fund.length,aside:addBtn('profile','app','+ 添加')})}
+  ${group('d-expo','曝光',`<div class="box ch-box">${D.channels.map(freshRow).join('')}</div>
+    ${itemList(ops,'expo','todo','例如：公众号运营')}
+    <div class="sub-k">论文宣传 <span class="muted small">只列 Maintaining 和 Submitting 的论文</span></div>
+    ${promo.length?`<div class="list-i">${promo.map(promoCard).join('')}</div>`:'<p class="blank">目前没有 Maintaining 或 Submitting 的论文。</p>'}`,{id:'channels',count:ops.length+promo.length,aside:addBtn('expo','todo','+ 运营条目')})}
+  ${group('d-talk','Talk · Workshop · Reviewer',itemList(talk,'talk','todo','例如：某个 invited talk、workshop、审稿')||'<p class="blank">还没有。</p>',{count:talk.length,aside:addBtn('talk','todo','+ 添加')})}
+  ${noteGroup('d-ref','各维度说明',['ind_big','ind_small','dim_service','dim_teaching','dim_talk','dim_indep','dim_other'])}
+  </div>`}
+const SUBS=[['half','退半步 · 研究规划'],['full','退一步 · 事业规划'],['notes','笔记']];
+const SUB_LEGACY={career:'full',profile:'full',opp:'full',expo:'full',lib:'full',step:'full'};
+const tabFor=it=>it.area==='step'?['think',it.id==='hb'?'half':'full']:(AREA_TAB[it.area]||['week','']);
+function renderThink(){
+  const want=SUB_LEGACY[U.sub]||U.sub;const sub=SUBS.some(s=>s[0]===want)?want:'half';
+  return `<div class="narrow stack">
+  ${pageHead('思考')}
+  <nav class="subtabs" aria-label="思考分区">${SUBS.map(([k,l])=>`<button type="button" class="chipbtn" data-act="sub" data-v="${k}" aria-pressed="${sub===k}">${l}</button>`).join('')}</nav>
+  ${SUBS.map(([k])=>`<div class="stack" data-sub="${k}"${k===sub?'':' hidden'}>${THINK[k]()}</div>`).join('')}
+  </div>`}
+const visibleNotes=ids=>ids.filter(id=>D.blocks[id]&&!isHidden('blk:'+id)).length;
+const noteGroup=(key,title,ids)=>group(key,title,notes(ids),{closed:true,count:visibleNotes(ids)||null});
+const cluster=(label,html)=>hasContent(html)?`<div class="cluster"><div class="cluster-k">${label}</div>${html}</div>`:'';
+function stepCard(s){if(isHidden('w:step:'+s.id))return '';const it=itemById(s.id);const k='step:'+s.id;const open=isOpen(k,true);
+  const nOpen=it?todosOf(it).filter(t=>!t.done).length+(it.weekly||[]).filter(w=>!recOn(CUR_WK,w.id)).length:0;
+  return `<div class="it${open?' open':''}" id="it-${esc(s.id)}" data-key="${k}">
+    <div class="it-row"><button class="it-h" type="button" data-act="exp" data-id="${k}" data-def="1" aria-expanded="${open}"><span class="car"></span><span class="it-t" data-find>${esc(s.title)}</span></button>
+      <span class="it-meta">${nOpen?`<span>${nOpen} 项</span>`:''}</span></div>
+    <div class="xb"${open?'':' hidden'}>
+      ${T.editBlock==='st:'+s.id?`<form class="edit" data-form="step" data-id="${esc(s.id)}"><label>说明<input class="field" name="desc" id="st-desc-${esc(s.id)}" value="${esc(s.desc||'')}"></label>
+        <label>要点（每行一条）<textarea class="field" name="text" id="st-text-${esc(s.id)}" rows="${s.items.length+2}">${esc(s.items.join('\n'))}</textarea></label>
+        <div class="btnrow"><button class="btn" type="submit">保存</button><button class="btn ghost" type="button" data-act="blk-cancel">取消</button></div></form>`
+      :`${s.desc?`<p class="row-sub">${md(s.desc)}</p>`:''}${s.items.length?`<ul class="list step-pts">${s.items.map(x=>`<li data-find>${md(x)}</li>`).join('')}</ul>`:''}`}
+      ${it?`<div class="todos">${itemTodos(it,'step')}</div>${todoAdd(it)}${logPart(it)}`:''}
+      <div class="row-foot"><button class="linkbtn muted" type="button" data-act="step-edit" data-id="${esc(s.id)}">编辑</button><button class="linkbtn danger" type="button" data-act="hide" data-id="w:step:${esc(s.id)}" data-v="${esc(s.title)}">删除</button></div>
+    </div></div>`}
+function autoTimeline(sec){
+  const open=liveTodos().filter(t=>!t.done&&t.ddl&&(!sec||secOf(itemById(t.item).area)===sec)).sort((a,b)=>a.ddl<b.ddl?-1:a.ddl>b.ddl?1:0);
+  const over=open.filter(t=>t.ddl<TODAY_ISO),fut=open.filter(t=>t.ddl>=TODAY_ISO);
+  const byYm={};for(const t of fut)(byYm[t.ddl.slice(0,7)]=byYm[t.ddl.slice(0,7)]||[]).push(t);
+  const thisY=TODAY_ISO.slice(0,4);
+  const row=(cls,lbl,ts)=>`<div class="tl-p${cls}"><div class="tl-when">${lbl}</div><div class="todos">${ts.map(t=>todoLine(t,'atl',{chip:true,noDel:true,find:true})).join('')}</div></div>`;
+  return (over.length?row(' over','已逾期',over):'')+Object.keys(byYm).sort().map(ym=>{const [y,m]=ym.split('-');
+    return row(ym===TODAY_YM?' now':'',(y===thisY?'':y+' 年 ')+(+m)+' 月',byYm[ym])}).join('')}
+function renderTimeline(){
+  const sec=SECNAME[U.tlSec]?U.tlSec:'';const body=autoTimeline(sec);
+  const n=liveTodos().filter(t=>!t.done&&t.ddl&&(!sec||secOf(itemById(t.item).area)===sec)).length;
+  return `<div class="narrow stack">
+  ${pageHead('时间线','<span class="small muted">所有还没完成、带 DDL 的待办</span>')}
+  ${filterChips('tl-sec',sec,[['','全部'],...SECTIONS])}
+  ${body?`<div class="box">${body}</div>`:'<p class="blank">这里还没有带 DDL 的待办。</p>'}
+  <p class="hint">共 ${n} 项。没有 DDL 的待办不在这里，给它设个日期就会出现。</p>
+  </div>`}
+function timelineHtml(){
+  const P=D.timeline.periods||[];
+    const tl=P.map((p,i)=>{const next=P.slice(i+1).find(q=>q.ym>p.ym);const now=p.ym<=TODAY_YM&&(!next||next.ym>TODAY_YM);const past=!now&&p.ym<TODAY_YM;
+      const items=[...(p.refs||[]).map(todoById).filter(t=>t&&!t.del).map(t=>todoLine(t,'tl',{chip:true,noDel:true})),
+        ...(p.extra||[]).map(x=>{const k='tl:'+x.id;const on=!!D.checks[k];return `<div class="td${on?' done':''}"><input type="checkbox" id="cb-tl-${esc(x.id)}" data-act="check" data-id="${k}"${on?' checked':''}><label class="td-t" for="cb-tl-${esc(x.id)}">${md(x.t)}</label></div>`})];
+      return `<div class="tl-p${now?' now':''}${past?' past':''}"><div class="tl-when">${esc(p.label)}</div><div class="todos">${items.join('')||'<p class="blank">—</p>'}</div></div>`}).join('');
+  return tl}
+const THINK={
+  /* 退半步: research planning */
+  half(){const s=D.steps.find(x=>x.id==='hb');return `
+    ${s?stepCard(s):''}
+    ${cluster('研究思考',notes(['how','what','taste','watch','ptaste']))}`},
+  /* 退一步: career planning */
+  full(){const s=D.steps.find(x=>x.id==='fb');
+    const tl=timelineHtml();const rated=D.abilities.filter(a=>D.rate[a.id]).length;
+    return `
+    ${s?stepCard(s):''}
+    ${cluster('规划资料',`
+      ${noteGroup('l-career','职业规划',['career_lede','path_academia','path_industry','path_startup','formula','ap_checks','career_other'])}
+      ${group('l-old','旧版计划',`${notes(['old_0813'])}${tl?`<div class="box"><div class="box-h"><h3>时间线${D.timeline.version?' '+esc(D.timeline.version):''}（旧）</h3></div>${tl}</div>`:''}`,{closed:true})}
+      ${D.abilities.length?group('s-review','Periodic Review',`<div class="box">${D.abilities.map(a=>`<div class="rate" data-find><span class="rate-t">${esc(a.t)}</span><span class="dots">${[1,2,3,4,5].map(v=>`<button type="button" class="${(D.rate[a.id]||0)>=v?'on':''}" data-act="rate" data-id="${esc(a.id)}" data-v="${v}" aria-label="${v} 分">${v}</button>`).join('')}</span></div>`).join('')}${rated?`<p class="hint">上次自评：${esc(D.rateAt)}</p>`:''}</div>`,{closed:true,hide:'w:review'}):''}`)}`},
+  notes(){
+    const person=c=>c.p||c.who;const whos=[...new Set(D.convs.map(person))];
+    const convs=D.convs.map(c=>({c,items:(c.items||[]).filter(x=>!U.cfTag||(x.tags||[]).includes(U.cfTag))})).filter(g=>(g.items.length||T.editConv===g.c.id)&&(!U.cfWho||person(g.c)===U.cfWho));
+    return `
+    ${group('n-inbox','随手记',`<div class="box">
+      <form data-form="inbox" class="add slim"><textarea class="field" id="inbox-text" placeholder="先记下来，之后再整理" aria-label="随手记" rows="2">${esc(U.draft||'')}</textarea><button class="btn sm" type="submit">记下</button></form>
+      ${D.inbox.map(n=>`<div class="inbox-i" data-find><span class="date">${esc(mdShort(n.d))}</span><p>${esc(n.t)}</p><button class="x" type="button" data-act="inbox-del" data-id="${esc(n.id)}" aria-label="删除这条">×</button></div>`).join('')}</div>`,{count:D.inbox.length||null})}
+    ${group('n-talks','对话',`
+      <div class="filters">${filterChips('cf-who',U.cfWho,[['','所有人'],...whos.map(w=>[w,w])])}${filterChips('cf-tag',U.cfTag,[['','全部话题'],...Object.entries(TAGS)])}</div>
+      ${T.editConv==='new'?convForm(null):''}
+      <div class="convs">${[...convs].reverse().map(g=>convCard(g.c,g.items)).join('')||'<p class="blank">没有符合筛选的记录。</p>'}</div>`,
+      {id:'convs',count:D.convs.length,aside:`<button class="btn ghost sm" type="button" data-act="conv-new">+ 新对话</button>`})}
+    ${group('s-absorb','待吸收',`<div class="box">${D.absorb.map(x=>`<div class="td${x.done?' done':''}" data-find><input type="checkbox" id="ab-${esc(x.id)}" data-act="absorb" data-id="${esc(x.id)}"${x.done?' checked':''}><span class="td-t">${md(x.t)}</span><span class="act"><button class="x" type="button" data-act="absorb-del" data-id="${esc(x.id)}" aria-label="删除">×</button></span></div>`).join('')}
+      <form class="add slim" data-form="absorb"><input type="text" class="field" id="absorb-t" name="t" placeholder="+ 新的想法" required aria-label="新的想法"><button class="btn sm" type="submit">添加</button></form></div>`,{closed:true,count:D.absorb.filter(x=>!x.done).length,hide:'w:absorb'})}`}
+};
+
+function renderSettings(){
+  const c=GH.cfg;const dis=T.confirm==='disconnect';const imp=T.confirm==='import';
+  const hidden=Object.entries(D.hidden||{});
+  const hiddenLabel=(k,t)=>{if(t&&t!==k)return t;const b=k.startsWith('blk:')&&D.blocks[k.slice(4)];return b?(b.title||plain(String(b.text||'')).split('\n')[0].slice(0,24)||'笔记'):t};
+  return `<div class="narrow stack">
+  ${pageHead('设置')}
+  <section class="box"><h2 class="h-sm">同步</h2>
+    ${Sync.mode==='github'?`<p class="para small">数据存在私有仓库 <strong>${esc(c.owner)}/${esc(c.repo)}</strong> 的 <code>${esc(c.path)}</code>，每次保存是一次 commit。状态：${esc(document.getElementById('sync').textContent)}</p>`
+      :`<p class="para small">现在是<strong>本地预览</strong>，改动只存在这个浏览器里。</p>`}
+    <div class="btnrow">
+      ${Sync.mode==='github'?`<button class="btn" type="button" data-act="sync-now">立即同步</button>`:`<button class="btn" type="button" data-act="connect">连接 GitHub 私有仓库</button>`}
+      <button class="btn ghost" type="button" data-act="download">下载备份</button>
+      ${imp?`<button class="btn danger" type="button" data-act="import-confirm">确认：用这个文件覆盖全部数据</button><button class="btn ghost" type="button" data-act="import-cancel">取消</button>`:`<label class="btn ghost" for="import-file" style="display:inline-block">导入备份</label>`}
+      <input type="file" id="import-file" accept="application/json,.json" data-act="import" hidden>
+      ${Sync.mode==='github'?`<button class="btn danger" type="button" data-act="disconnect" style="margin-left:auto">${dis?'确认退出':'退出登录'}</button>`:''}
+    </div></section>
+  <section class="box"><h2 class="h-sm">外观</h2>${filterChips('theme',U.theme,[['system','跟随系统'],['light','浅色'],['dark','深色']])}
+    <div class="sub-opt"><span class="small muted">节日氛围</span>${filterChips('snow',U.snow||'auto',[['auto','圣诞季自动'],['on','丰沛飘雪'],['heavy','漫天大雪'],['off','关闭']])}</div></section>
+  <p class="hint">版本 ${esc(BUILD)}</p>
+  <section class="box" id="settings-hidden"><h2 class="h-sm">已删除的窗口</h2>
+    ${hidden.length?`<div class="chips">${hidden.map(([k,t])=>`<span class="tag restore"><span>${esc(hiddenLabel(k,t))}</span><button class="linkbtn" type="button" data-act="unhide" data-id="${esc(k)}">恢复</button></span>`).join('')}</div>`:'<p class="blank">没有。</p>'}</section>
+  </div>`}
+
+/* ============================== connect screen ============================== */
+function renderConnect(){
+  document.getElementById('tabs').innerHTML='';document.querySelector('.search').hidden=true;
+  document.getElementById('settings-btn').hidden=true;
+  document.getElementById('sync').textContent='未连接';
+  document.getElementById('panels').dataset.ready='';
+  const busy=T.connectStage==='busy';
+  document.getElementById('panels').innerHTML=`<div class="connect">
+    <div class="hero"><h2 class="umb">我的博士规划</h2><p class="umb-sub">用 GitHub 细粒度令牌连接私有仓库，继续本周的计划。</p></div>
+    <form class="box" data-form="connect" autocomplete="off" style="display:grid;gap:16px">
+      <label style="display:grid;gap:9px">私有仓库名<input class="field" name="repo" placeholder="只填仓库名，不含用户名" required autocomplete="off" maxlength="100" pattern="[a-zA-Z0-9._\-]+" ${busy?'disabled':''}></label>
+      <label style="display:grid;gap:9px">GitHub 访问令牌<input class="field" type="password" name="token" id="cn-token" placeholder="github_pat_…" required autocomplete="off" spellcheck="false" ${busy?'disabled':''}></label>
+      ${T.connectErr?`<p class="err" role="alert">${esc(T.connectErr)}</p>`:''}
+      <div class="btnrow"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'正在连接…':'打开规划'}</button>${D?'<button class="btn ghost" type="button" data-act="connect-cancel">返回</button>':''}</div>
+      <p class="hint">令牌只发送给 GitHub。刷新或关闭页面后需重新输入。</p>
+    </form>
+    <details class="box"><summary style="cursor:pointer">第一次使用，如何创建令牌？</summary>
+      <ol style="margin-top:15px;line-height:1.7"><li>在 GitHub <a href="https://github.com/settings/personal-access-tokens/new?name=PhD+Planner&amp;contents=write&amp;expires_in=90" target="_blank" rel="noopener noreferrer">创建细粒度令牌 ↗</a>。</li>
+      <li>在 Only select repositories 中只选私有数据仓库。</li>
+      <li>将 Contents 设为 Read and write，生成后妥善保管，粘贴到上方即可。</li></ol></details>
+  </div>`;
+}
+async function doConnect(token,repo){
+  if(!/^[a-zA-Z0-9._-]+$/.test(repo)||repo==='.'||repo==='..'||(D&&repo!==GH.cfg.repo)){T.connectErr='请填写正确的私有仓库名。';renderConnect();return}
+  if(T.connectStage==='busy')return;
+  if(!token.startsWith('github_pat_')){T.connectErr='请使用以 github_pat_ 开头的细粒度令牌。';renderConnect();return}
+  T.connectErr='';T.connectStage='busy';renderConnect();
+  const previous=GH.cfg;
+  GH.cfg={owner:location.hostname.split('.')[0],repo,path:'data.json',branch:'main',token};
+  try{
+    const remote=await GH.get();
+    D=adopt(Sync.pending?merge3(Sync.base,D,remote.data):remote.data);
+    Sync.mode='github';Sync.base=remote.data;Sync.sha=remote.sha;
+    Sync.status=Sync.pending?'dirty':'ok';Sync.lastAt=nowHM();
+    T.connectStage='';reindex();paintSync();render();if(Sync.pending)Sync.push()
+  }catch(e){
+    GH.cfg=previous;T.connectStage='';
+    T.connectErr=e.status===401?'令牌无效或已过期。':e.status===404||e.status===403?'无法访问私有仓库，请检查令牌的仓库范围及 Contents 权限。':'连接失败，请检查网络和仓库状态。';
+    renderConnect()
+  }
+}
+
+/* ============================== app shell ============================== */
+const PANELS={week:renderWeek,tl:renderTimeline,research:renderResearch,exp:renderExp,dim:renderDim,admin:renderAdmin,think:renderThink,settings:renderSettings};
+const PANEL_IDS=Object.keys(PANELS);
+function renderTabs(){
+  document.documentElement.dataset.sec=U.tab||'week';
+  const over=D?liveTodos().filter(t=>!t.done&&t.ddl&&daysTo(t.ddl)<0).length:0;
+  document.getElementById('tabs').innerHTML=TABS.map(([id,zh])=>`<button class="tab" type="button" role="tab" id="tab-${id}" aria-controls="p-${id}" aria-selected="${U.tab===id}" data-act="tab" data-v="${id}">${zh}${id==='week'&&over?`<span class="n" title="已逾期">${over}</span>`:''}</button>`).join('')+'<span class="tab-ind" aria-hidden="true"></span>';
+  document.getElementById('settings-btn').setAttribute('aria-pressed',U.tab==='settings');
+  placeInd();
+}
+/* the selected-tab pill slides between tabs; its last position is kept because the tab row is rebuilt on every render */
+let indAt=null;
+function placeInd(anim){
+  const tabs=document.getElementById('tabs');const ind=tabs&&tabs.querySelector('.tab-ind');if(!ind)return;
+  const a=tabs.querySelector('.tab[aria-selected="true"]');
+  if(!a){ind.style.opacity='0';indAt=null;return}
+  const to={x:a.offsetLeft,w:a.offsetWidth},from=indAt;indAt=to;
+  ind.style.width=to.w+'px';ind.style.transform=`translateX(${to.x}px)`;
+  if(anim===false||!Motion.ok())return;
+  if(!from)ind.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});
+  else if(from.x!==to.x||from.w!==to.w){
+    ind.animate([{transform:`translateX(${from.x}px)`,width:from.w+'px'},{transform:`translateX(${to.x}px)`,width:to.w+'px'}],{duration:440,easing:Motion.EASE});
+    if(tabs.scrollWidth>tabs.clientWidth+1)tabs.scrollTo({left:Math.max(0,to.x-(tabs.clientWidth-to.w)/2),behavior:'smooth'})}
+}
+addEventListener('resize',()=>{placeInd(false);if(U.tab)fitAll(document.getElementById('p-'+U.tab))},{passive:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeInd(false));
+function ensurePanels(){const host=document.getElementById('panels');if(host.dataset.ready)return;
+  host.innerHTML=PANEL_IDS.map(id=>`<div class="panel" data-panel="${id}" id="p-${id}" role="tabpanel" hidden></div>`).join('');host.dataset.ready='1'}
+function renderPanel(id){document.getElementById('p-'+id).innerHTML=PANELS[id]();T.stale[id]=false}
+function render(){
+  if(!D)return;document.getElementById('settings-btn').hidden=false;ensurePanels();document.querySelector('.search').hidden=false;
+  if(!PANELS[U.tab])U.tab='week';
+  const sig=[U.tab,U.tab==='week'?(U.week||CUR_WK):'',U.tab==='think'?U.sub:''].join('|'),snap=Motion.before(sig);
+  const a=document.activeElement;const aid=a&&a.id;const key=a&&a.dataset&&a.dataset.act?[a.dataset.act,a.dataset.id||'',a.dataset.v||'']:null;
+  renderTabs();
+  for(const id of PANEL_IDS){const el=document.getElementById('p-'+id);el.hidden=U.tab!==id;if(id===U.tab)renderPanel(id);else T.stale[id]=true}
+  let el=aid&&document.getElementById(aid);
+  if(!el&&key){const sel=`[data-act="${key[0]}"]`+(key[1]?`[data-id="${CSS.escape(key[1])}"]`:'')+(key[2]?`[data-v="${CSS.escape(key[2])}"]`:'');el=document.getElementById('p-'+U.tab).querySelector(sel)}
+  if(el&&el!==document.body)el.focus({preventScroll:true});
+  fitAll(document.getElementById('p-'+U.tab));
+  Motion.after(sig,snap);
+}
+function renderAllPanels(){for(const id of PANEL_IDS)if(T.stale[id]!==false)renderPanel(id)}
+let softPending=false;
+const typing=a=>a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text'));
+function renderSoft(){if(typing(document.activeElement)){softPending=true;return}render()}
+document.addEventListener('focusout',()=>{if(softPending){softPending=false;setTimeout(()=>{if(!typing(document.activeElement))render();else softPending=true},0)}});
+function setTab(id,sub){if(!PANELS[id])return;U.tab=id;if(sub)U.sub=sub;saveUI();try{history.replaceState(null,'','#'+id)}catch(e){}render()}
+/* show a collapsed element: open every collapsed ancestor and switch to its sub-page */
+function reveal(el){
+  for(let p=el;p&&p.id!=='panels';p=p.parentElement){
+    if(p.classList.contains('xb')&&p.hidden){p.hidden=false;const box=p.parentElement;box.classList.add('open');
+      const btn=box.querySelector(':scope > .it-row [data-act="exp"], :scope > .grp-hd [data-act="exp"]');if(btn)btn.setAttribute('aria-expanded','true');
+      if(box.dataset.key)U.exp[box.dataset.key]=true}
+    if(p.dataset&&p.dataset.sub&&p.hidden){U.sub=p.dataset.sub;const host=p.parentElement;
+      host.querySelectorAll(':scope > [data-sub]').forEach(x=>{x.hidden=x!==p});
+      host.querySelectorAll('.subtabs [data-act="sub"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===p.dataset.sub))}
+  }
+  saveUI();
+}
+function goto(tab,target,sub){setTab(tab,sub);requestAnimationFrame(()=>{const el=document.getElementById(target);if(el){reveal(el);flash(el)}else window.scrollTo({top:0})})}
+function flash(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}
+let toastT,undoSnap=null;const snapshot=()=>{undoSnap=clone(D)};
+function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=esc(msg)+(undo?' <button type="button" class="linkbtn" data-act="undo" style="color:inherit;text-decoration:underline;margin-left:8px">撤销</button>':'');Motion.show(t);clearTimeout(toastT);toastT=setTimeout(()=>Motion.hide(t),undo?6000:2400)}
+
+/* ============================== motion ============================== */
+/* A render replaces the whole panel, so motion is layered on afterwards: rows and cards that survive slide from where
+   they were (FLIP), new ones fade in, removed ones fade out as detached ghosts, a new tab or week slides in.
+   Opening a section animates its height. All of it is skipped when the system asks for reduced motion. */
+const Motion=(()=>{
+  /* the spring and the fade curve come from the CSS tokens (--spring falls back to a cubic curve where linear() is missing) */
+  const LIN=(()=>{try{return CSS.supports('transition-timing-function','linear(0, 1)')}catch(e){return false}})();
+  const EASE=LIN&&getComputedStyle(document.documentElement).getPropertyValue('--spring').trim()||'cubic-bezier(.32,.72,0,1)';
+  const OUT='cubic-bezier(.22,1,.36,1)';
+  const SEL='.td,.lc,.it,.grp-s,.sub-x,.wk-area,.wk-mod,.wk-it,.log-e,.tl-p,.fr,.stu,.inbox-i,.row-foot,.sub-k,.cluster-k,.ch-box,form';
+  const rm=matchMedia('(prefers-reduced-motion: reduce)');
+  const ok=()=>!rm.matches&&typeof Element.prototype.animate==='function';
+  let lastSig='';
+  const key=el=>{
+    if(el.tagName==='FORM')return 'f:'+el.dataset.form+':'+(el.dataset.id||el.dataset.item||'');
+    if(el.id)return '#'+el.id;
+    if(el.dataset.key)return 'k:'+el.dataset.key;
+    const c=el.classList;
+    if(c.contains('wk-area'))return 'wa:'+el.dataset.c;
+    if(c.contains('wk-mod'))return 'wm:'+el.dataset.c;
+    if(c.contains('wk-it')){const h=el.querySelector('.wk-it-h');return h?'wi:'+(h.dataset.target||h.textContent):''}
+    if(c.contains('tl-p')){const w=el.querySelector('.tl-when');return w?'tl:'+w.textContent:''}
+    const cb=el.querySelector('input[type=checkbox]');if(cb)return 'cb:'+(cb.id||cb.dataset.act+':'+cb.dataset.id);
+    const d=el.querySelector('[data-id]');return d?c[0]+':'+d.dataset.act+':'+d.dataset.id:c[0]+':'+el.textContent.trim().slice(0,40)};
+  function collect(panel){const m=new Map(),n={};
+    for(const el of panel.querySelectorAll(SEL)){let k=key(el);if(!k)continue;n[k]=(n[k]||0)+1;if(n[k]>1)k+='#'+n[k];m.set(k,el)}
+    return m}
+  const shown=r=>r.width>0||r.height>0;
+  const CNT='.cnt,.meter>span',BARS='.bar i,.wk-prog i';
+  function before(sig){
+    const panel=document.getElementById('p-'+U.tab);
+    if(!ok()||sig!==lastSig||!panel)return null;
+    const els=collect(panel),rects=new Map();
+    for(const [k,el] of els){const r=el.getBoundingClientRect();if(shown(r))rects.set(k,r)}
+    return {els,rects,bars:[...panel.querySelectorAll(BARS)].map(b=>b.style.width),cnts:[...panel.querySelectorAll(CNT)].map(e=>e.textContent)}}
+  function after(sig,snap){
+    const panel=document.getElementById('p-'+U.tab);const prev=lastSig;lastSig=sig;
+    if(!ok()||!panel)return;
+    if(!snap){if(prev&&prev!==sig)enter(panel,prev,sig);else if(!prev)panel.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:560,easing:OUT});return}
+    const now=collect(panel),vh=innerHeight,vis=r=>r.bottom>-80&&r.top<vh+80;
+    const up=el=>{const p=el.parentElement&&el.parentElement.closest(SEL);return p&&panel.contains(p)?p:null};
+    const moved=new Map(),fresh=new Map();
+    for(const [k,el] of now){const r=el.getBoundingClientRect();if(!shown(r))continue;const o=snap.rects.get(k);
+      if(o)moved.set(el,{dx:o.left-r.left,dy:o.top-r.top,show:vis(o)||vis(r)});else if(!snap.els.has(k))fresh.set(el,r)}
+    for(const [el,m] of moved){
+      const p=up(el),pm=p&&moved.get(p);const x=m.dx-(pm?pm.dx:0),y=m.dy-(pm?pm.dy:0);
+      if(!m.show||Math.abs(x)<1&&Math.abs(y)<1)continue;
+      el.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:460,easing:EASE});
+      /* a row sinking past others (a ticked one going to the end) dims as they cross, so the rows rising stay readable */
+      if(y<-12&&el.matches('.td,.lc'))el.animate([{opacity:1},{opacity:.28,offset:.16},{opacity:.28,offset:.3},{opacity:1}],{duration:460,easing:'linear'})}
+    let fi=0;  // new rows come in one after another, a beat apart
+    for(const [el,r] of fresh){const p=up(el);if(p&&fresh.has(p)||!vis(r))continue;
+      el.animate([{opacity:0,transform:'translateY(-6px) scale(.985)'},{opacity:1,transform:'none'}],{duration:340,delay:Math.min(fi++,8)*18,easing:OUT,fill:'backwards'})}
+    const okey=new Map([...snap.els].map(([k,el])=>[el,k]));let n=0;
+    for(const [k,el] of snap.els){
+      if(now.has(k))continue;const r=snap.rects.get(k);if(!r||!vis(r)||r.height>700)continue;
+      const p=el.parentElement&&el.parentElement.closest(SEL),pk=p&&okey.get(p);if(pk&&!now.has(pk))continue;
+      if(++n>16)break;ghost(el,r)}
+    panel.querySelectorAll(BARS).forEach((b,i)=>{const w=snap.bars[i];if(w!=null&&w!==b.style.width)b.animate([{width:w},{width:b.style.width}],{duration:640,easing:EASE})});
+    /* a counter that changed rolls up into its new value */
+    const cn=[...panel.querySelectorAll(CNT)];
+    if(snap.cnts.length===cn.length)cn.forEach((e,i)=>{if(e.textContent!==snap.cnts[i]&&vis(e.getBoundingClientRect()))e.animate([{opacity:0,transform:'translateY(.5em)'},{opacity:1,transform:'none'}],{duration:380,easing:OUT})})}
+  /* a removed row lingers for a moment where it was, then fades */
+  function ghost(el,r){
+    el.removeAttribute('id');el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+    el.inert=true;el.setAttribute('aria-hidden','true');
+    Object.assign(el.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',zIndex:'25',pointerEvents:'none'});
+    document.body.appendChild(el);
+    const a=el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.97)'}],{duration:260,easing:OUT,fill:'forwards'});
+    a.onfinish=()=>el.remove()}
+  /* a new page comes in from the side its tab (or week) is on, like the tab pill moving there */
+  const ORDER=['week','research','exp','admin','dim','think','tl','settings'];
+  function enter(panel,prev,sig){
+    const [pt,pw]=prev.split('|'),[t,w]=sig.split('|');let dx=0;
+    if(pt===t&&t==='week'&&pw!==w)dx=w>pw?28:-28;
+    else if(pt!==t){const i=ORDER.indexOf(pt),j=ORDER.indexOf(t);if(i>=0&&j>=0)dx=j>i?24:-24}
+    panel.animate([{transform:dx?`translateX(${dx}px)`:'translateY(10px)'},{transform:'none'}],{duration:520,easing:EASE});
+    panel.animate([{opacity:0},{opacity:1}],{duration:300,easing:OUT})}
+  /* open / close a section body by animating its height (and padding, and the parent's gap) */
+  function slide(body,open){
+    const box=body.parentElement;
+    const cur=()=>{const c=getComputedStyle(body);return {h:body.getBoundingClientRect().height,pt:parseFloat(c.paddingTop)||0,pb:parseFloat(c.paddingBottom)||0,bt:parseFloat(c.borderTopWidth)||0,mt:parseFloat(c.marginTop)||0,o:+c.opacity}};
+    const from=body.hidden?null:cur();
+    if(body._slide){body._slide.forEach(x=>x.cancel());body._slide=null}
+    body.hidden=false;delete body.dataset.closing;body.style.overflow='';
+    if(!ok()){body.hidden=!open;return}
+    fitAll(body);
+    const nat=cur(),pc=box&&getComputedStyle(box),gap=pc&&/grid|flex/.test(pc.display)&&body.previousElementSibling?parseFloat(pc.rowGap)||0:0;
+    const zero={h:0,pt:0,pb:0,bt:0,mt:nat.mt-gap,o:0};
+    const a0=from||zero,a1=open?nat:zero;
+    const f=v=>({height:v.h+'px',paddingTop:v.pt+'px',paddingBottom:v.pb+'px',borderTopWidth:v.bt+'px',marginTop:v.mt+'px'});
+    body.style.overflow='hidden';if(!open)body.dataset.closing='1';
+    /* the space opens on the spring and the content fades in a beat later; closing fades the content first */
+    const d=Math.min(520,Math.max(300,260+Math.abs(a1.h-a0.h)*.22));
+    const a=body.animate([f(a0),f(a1)],{duration:open?d:d*.85,easing:open?EASE:OUT,fill:open?'none':'forwards'});
+    const o=body.animate(open?[{opacity:a0.o,transform:'translateY(-6px)'},{opacity:1,transform:'none'}]:[{opacity:a0.o,transform:'none'},{opacity:0,transform:'translateY(-4px)'}],{duration:open?d*.8:d*.5,delay:open&&!from?d*.1:0,easing:OUT,fill:'both'});
+    body._slide=[a,o];
+    a.onfinish=()=>{body._slide=null;o.cancel();body.style.overflow='';if(!open){delete body.dataset.closing;if(!(box&&box.classList.contains('open')))body.hidden=true;a.cancel()}}}
+  function show(el){if(el._hide){el._hide.cancel();el._hide=null}el.hidden=false}
+  function hide(el){if(el.hidden||el._hide)return;if(!ok()){el.hidden=true;return}
+    const a=el.animate([{opacity:1,transform:'translate(-50%,0) scale(1)'},{opacity:0,transform:'translate(-50%,6px) scale(.98)'}],{duration:200,easing:'ease-in',fill:'forwards'});
+    el._hide=a;a.onfinish=()=>{el._hide=null;el.hidden=true;a.cancel()}}
+  return {EASE,ok,before,after,slide,show,hide}
+})();
+/* the character offset inside el's text under a click (-1 when it cannot be told, e.g. a keyboard press) */
+function caretAt(el,e){if(!el||!e||!e.detail)return -1;let node=null,off=0;
+  if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(e.clientX,e.clientY);if(p){node=p.offsetNode;off=p.offset}}
+  else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(r){node=r.startContainer;off=r.startOffset}}
+  if(!node||node.nodeType!==3||!el.contains(node))return -1;
+  let n=0;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode()){if(w.currentNode===node)return n+off;n+=w.currentNode.nodeValue.length}return -1}
+/* iOS Safari shows :active only when the page listens to touches */
+document.addEventListener('touchstart',()=>{},{passive:true});
+/* the tab bar gets its shadow once the masthead has scrolled away */
+(()=>{const m=document.querySelector('.mast');if(m&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>document.documentElement.classList.toggle('scrolled',!e.isIntersecting)).observe(m)})();
+/* text areas grow with their text (hidden ones are fitted when their section opens) */
+function fitTA(t){if(!t.offsetParent||t.classList.contains('code'))return;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px'}
+function fitAll(root){if(root)root.querySelectorAll('textarea.field').forEach(fitTA)}
+function applyTheme(){const r=document.documentElement;if(U.theme==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',U.theme);if(typeof Snow!=='undefined')Snow.retheme()}
+function download(){const blob=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='phd-plans-'+TODAY_ISO+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function readFile(input){return new Promise((res,rej)=>{const f=input.files&&input.files[0];if(!f)return rej(new Error('没有选择文件'));const r=new FileReader();r.onload=()=>{try{res(JSON.parse(r.result))}catch(e){rej(new Error('不是有效的 JSON 文件'))}};r.onerror=()=>rej(new Error('读取文件失败'));r.readAsText(f)})}
+
+/* ============================== events ============================== */
+document.addEventListener('change',async e=>{
+  const t=e.target,act=t.dataset&&t.dataset.act,id=t.dataset&&t.dataset.id;if(!act||!D&&act!=='seed-file')return;
+  if(t.type==='checkbox'&&/^(done|rec|check|absorb)$/.test(act)){const row=t.closest('.td,.lc');if(row)row.classList.toggle('done',t.checked);
+    if(t.checked&&Motion.ok()){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}}
+  switch(act){
+    case 'st':{const it=itemById(id);if(!it)return;const old=st(it);it.st=t.value;addLog(it.id,`状态：${old} → ${t.value}`,{auto:true});commit('状态');return}
+    case 'rec':{const w=ensureWeek(t.dataset.v);const it=itemById(t.dataset.item);const wt=it&&(it.weekly||[]).find(x=>x.id===id);
+      if(t.checked){snapshot();w.rec[id]=wt?{d:TODAY_ISO,t:wt.t,item:it.id}:TODAY_ISO;if(wt)addLog(it.id,'每周：'+wt.t,{auto:true,rec:id,wk:t.dataset.v});commitSoon('每周任务');toast('已完成',true)}
+      else{if(!wt)snapshot();delete w.rec[id];D.logs=D.logs.filter(l=>!(l.rec===id&&l.wk===t.dataset.v));commitSoon('每周任务');if(!wt)toast('这个每周任务已删除，这条完成记录也移除了',true)}return}
+    case 'done':if(t.checked){snapshot();setDone(id,true);commitSoon('完成 To-Do');toast('已完成',true)}else{setDone(id,false);commitSoon('取消完成')}return;
+    case 'ddl':{const td=todoById(id);if(td){td.ddl=t.value;delete T.ddlOpen[id];commit('DDL')}return}
+    case 'check':D.checks[id]=t.checked;if(!t.checked)delete D.checks[id];commitSoon('勾选');return;
+    case 'absorb':{const x=D.absorb.find(a=>a.id===id);if(x){x.done=t.checked;commitSoon('待吸收')}return}
+    case 'ch-date':{const c=D.channels.find(x=>x.id===id);if(c){c.date=t.value;commit('曝光渠道')}return}
+    case 'paper':U.paper=t.value;saveUI();render();return;
+    case 'last':{const it=itemById(id);if(it){it.last=t.value;commit('上次联系')}return}
+    case 'stu-add':{const s=(D.students||[]).find(x=>x.id===id);if(s&&t.value){s.projects=[...(s.projects||[]),t.value];commit('学生分配')}return}
+    case 'import':{try{T.pendingImport=rebaseExample(await readFile(t));T.confirm='import';setTab('settings')}catch(err){toast(err.message)}t.value='';return}
+  }
+});
+let typeTimer;
+document.addEventListener('input',e=>{
+  const t=e.target;if(t.tagName==='TEXTAREA')fitTA(t);
+  if(t.dataset&&t.dataset.act==='letter'&&D){D.letters[+t.dataset.id]=t.value;clearTimeout(typeTimer);typeTimer=setTimeout(()=>Sync.changed('推荐信'),600);return}
+  if(t.id==='inbox-text'){U.draft=t.value;saveUI();return}
+  if(t.dataset&&t.dataset.wk&&t.dataset.field&&D){ensureWeek(t.dataset.wk)[t.dataset.field]=t.value;clearTimeout(typeTimer);typeTimer=setTimeout(()=>Sync.changed('周计划'),600)}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;const kind=f.dataset&&f.dataset.form;if(!kind)return;e.preventDefault();
+  const v=n=>{const el=f.elements.namedItem(n);return el?(el.type==='checkbox'?el.checked:String(el.value).trim()):''};
+  const refocus=id=>{const n=document.getElementById(id);if(n)n.focus()};
+  switch(kind){
+    case 'connect':doConnect(v('token'),v('repo'));return;
+    case 'todo-edit':saveTodoEdit(f.elements.t);return;
+    case 'todo-add':{const item=f.dataset.item;if(!v('t'))return;if(v('rep')){const it=itemById(item);if(!it)return;(it.weekly=it.weekly||[]).push({id:'w'+uid(),t:v('t'),created:TODAY_ISO});U.exp[item]=true;commit('新每周任务');refocus('add-t-'+item);return}addTodo(item,v('t'),v('d'),'');U.exp[item]=true;commit('新 To-Do');refocus('add-t-'+item);return}
+    case 'wk-quick':{if(!v('t'))return;if(v('rep')){const it=itemById(v('item'));if(!it)return;(it.weekly=it.weekly||[]).push({id:'w'+uid(),t:v('t'),created:TODAY_ISO});U.lastItem=v('item');saveUI();commit('新每周任务');refocus('wkq-t');return}addTodo(v('item'),v('t'),v('d'),f.dataset.wk);U.lastItem=v('item');saveUI();commit('周计划');refocus('wkq-t');return}
+    case 'log-add':{if(!v('t'))return;addLog(f.dataset.item,v('t'),{d:v('d')||TODAY_ISO});U.exp['log:'+f.dataset.item]=true;commit('进展记录');refocus('log-t-'+f.dataset.item);return}
+    case 'item-add':{const area=f.dataset.area,k=f.dataset.kind;const it={id:k==='proj'?nextProjId():'n'+uid(),area,kind:k,set:KIND_SET[k],title:v('title'),created:TODAY_ISO};
+      it.st=SETS[it.set][k==='proj'?3:0];if(k==='proj'){it.target=v('sub');it.people='';it.notes=''}else it.sub=v('sub');
+      if(area==='research')it.sel=true;
+      D.items.push(it);T.adding='';U.exp[it.id]=true;saveUI();commit('新条目');requestAnimationFrame(()=>{const el=document.getElementById('it-'+it.id);if(el)flash(el)});return}
+    case 'item-edit':{const it=itemById(f.dataset.id);if(!it)return;it.title=v('title')||it.title;
+      if(it.kind==='proj'){it.target=v('target');it.people=f.elements.people.value.trim();it.notes=f.elements.notes.value.replace(/\s+$/,'')}else it.sub=v('sub');
+      T.editItem='';commit('编辑条目');return}
+    case 'blk':{const id=f.dataset.id;const b=D.blocks[id]=Object.assign({type:'list'},D.blocks[id]||{});b.title=v('title');b.text=f.elements.text.value.replace(/\s+$/,'');T.editBlock='';U.exp['blk:'+id]=true;commit('编辑：'+(b.title||id));return}
+    case 'step':{const s=D.steps.find(x=>x.id===f.dataset.id);if(!s)return;s.desc=v('desc');s.items=f.elements.text.value.split('\n').map(x=>x.trim()).filter(Boolean);s.checks={};T.editBlock='';commit('退一步清单');return}
+    case 'promo-add':{const pid=f.dataset.paper;const p=itemById(pid);if(!p||!v('t'))return;let pi=itemById('pr-'+pid);
+      if(!pi){pi={id:'pr-'+pid,area:'expo',kind:'promo',set:'todo',title:p.title+' · 宣传',sub:'',st:'进行中',paper:pid,created:TODAY_ISO};D.items.push(pi)}
+      if(v('rep'))(pi.weekly=pi.weekly||[]).push({id:'w'+uid(),t:v('t'),created:TODAY_ISO});else addTodo(pi.id,v('t'),v('d'),'');
+      U.exp['promo:'+pid]=true;commit('论文宣传 To-Do');refocus('add-t-pr-'+pid);return}
+    case 'student-new':{if(!v('name'))return;(D.students=D.students||[]).push({id:'st'+uid(),name:v('name'),projects:[],note:''});T.addingStudent=false;commit('学生');return}
+    case 'student':{const s=(D.students||[]).find(x=>x.id===f.dataset.id);if(!s)return;s.name=v('name')||s.name;s.note=v('note');T.editStudent='';commit('学生');return}
+    case 'conv':{const id=f.dataset.id;const items=textToConvItems(f.elements.text.value);
+      if(id==='new')D.convs.push({id:'c'+uid(),who:v('who'),p:v('who'),date:v('date'),items});
+      else{const c=D.convs.find(x=>x.id===id);if(!c)return;if(c.who!==v('who'))c.p=v('who');c.who=v('who');c.date=v('date');c.items=items}
+      T.editConv='';commit('对话记录');return}
+    case 'absorb':{if(!v('t'))return;D.absorb.push({id:'x'+uid(),t:v('t'),done:false});commit('待吸收');refocus('absorb-t');return}
+    case 'inbox':{const t=f.elements[0].value.trim();if(!t)return;D.inbox.unshift({id:uid(),t,d:TODAY_ISO});U.draft='';saveUI();commit('随手记');toast('已记下');return}
+  }
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
+  const act=b.dataset.act,id=b.dataset.id,v=b.dataset.v;
+  if(!/^(disconnect|import-confirm|import-cancel)$/.test(act)){if(T.confirm==='import')T.pendingImport=null;T.confirm=''}
+  if(act.startsWith('selview:')){U.selView[act.slice(8)]=v;saveUI();render();return}
+  switch(act){
+    case 'tab':setTab(v);window.scrollTo({top:0});return;
+    case 'sub':setTab('think',v);return;
+    case 'goto':goto(b.dataset.tab,b.dataset.target,b.dataset.sub);return;
+    case 'exp':{const box=b.closest('[data-key]');const body=box&&box.querySelector(':scope > .xb');if(!body)return;
+      const open=body.hidden||body.dataset.closing==='1';box.classList.toggle('open',open);b.setAttribute('aria-expanded',open);U.exp[box.dataset.key]=open;saveUI();Motion.slide(body,open);return}
+    case 'sel':{const it=itemById(id);if(!it)return;it.sel=!it.sel;commit(it.sel?'标为 Selected':'取消 Selected');return}
+    case 'theme':U.theme=v;saveUI();applyTheme();render();return;
+    case 'snow':U.snow=v;saveUI();Snow.sync();render();return;
+    case 'snow-toggle':{const cur=Snow.mode();U.snow=cur==='off'?'on':cur==='normal'?'heavy':'off';saveUI();Snow.sync();if(U.tab==='settings')render();
+      toast(U.snow==='heavy'?'❄️ 已切换为漫天大雪（再点一次可暂停）':U.snow==='on'?(Snow.xmas?'🎄 圣诞快乐！已开启丰沛飘雪':'❄️ 已开启丰沛飘雪'):'已暂停飘雪，随时点顶部「❄ 飘雪」重开');return}
+    case 'tl-sec':U.tlSec=v;break;
+    case 'cf-who':U.cfWho=v;break; case 'cf-tag':U.cfTag=v;break; case 'pick-area':U.pickArea=v;break;
+    case 'todo-edit':{const tx=b.querySelector('.tx'),shown=tx?tx.textContent:'',at=caretAt(tx,e);T.editTodo=v+':'+id;render();const n=document.getElementById('te-'+v+'-'+id);
+      if(n){n.focus({preventScroll:true});const c=at>=0&&n.value===shown?at:n.value.length;n.setSelectionRange(c,c)}return}
+    /* the new date field sits with the row's other actions: where those open from ⋯ (phones), the re-render closed
+       them, so open them again or the field stays hidden and the picker cannot open */
+    case 'ddl-open':{T.ddlOpen[id]=true;render();const n=document.getElementById('dd-'+v+'-'+id);if(n){const row=n.closest('.td');if(row&&!n.offsetParent)row.classList.add('show-act');n.focus();try{n.showPicker()}catch(err){}}return}
+    case 'undo':if(undoSnap){D=adopt(undoSnap);undoSnap=null;document.getElementById('toast').hidden=true;commit('撤销');toast('已撤销')}return;
+    case 'hide':snapshot();D.hidden=D.hidden||{};D.hidden[id]=v||id;commit('删除窗口');toast('已删除，可在设置里恢复',true);return;
+    case 'wkly-skip':{snapshot();const w=ensureWeek(v);w.skip=w.skip||{};w.skip[id]=true;delete w.focus[id];commit('这周跳过');toast('这周跳过了，其他周照常',true);return}
+    case 'wkly-unskip':{const w=ensureWeek(v);if(w.skip)delete w.skip[id];commit('恢复这周');toast('已恢复');return}
+    case 'unhide':if(D.hidden){delete D.hidden[id];commit('恢复窗口');toast('已恢复')}return;
+    case 'item-edit':T.editItem=id;render();return;
+    case 'item-edit-cancel':T.editItem='';render();return;
+    case 'item-del':snapshot();{const it=itemById(id);if(it)for(const w of it.weekly||[])freezeSeries(it,w)}D.items=D.items.filter(x=>x.id!==id);for(const t of D.todos)if(t.item===id)t.del=true;T.editItem='';commit('删除条目');toast('已删除条目',true);return;
+    case 'add-open':T.adding=v;render();{const n=document.getElementById('na-title-'+v);if(n)n.focus()}return;
+    case 'add-cancel':T.adding='';render();return;
+    case 'to-weekly':{const td=todoById(id);const it=td&&itemById(td.item);if(!it)return;snapshot();(it.weekly=it.weekly||[]).push({id:'w'+uid(),t:td.t,created:TODAY_ISO});deleteTodo(id);commit('改成每周任务');toast('已改成每周任务',true);return}
+    case 'to-once':{const it=itemById(b.dataset.item);const w=it&&(it.weekly||[]).find(x=>x.id===id);if(!w)return;snapshot();freezeSeries(it,w);it.weekly=it.weekly.filter(x=>x.id!==id);addTodo(it.id,w.t,'',CUR_WK);commit('改成一次性 To-Do');toast('已改成一次性 To-Do，放在本周',true);return}
+    case 'focus':{const w=ensureWeek(v);if(w.focus[id])delete w.focus[id];else w.focus[id]=true;commit('这周重点');return}
+    case 'met':{const it=itemById(id);if(!it)return;it.last=TODAY_ISO;addLog(it.id,'联系了一次',{auto:true});commit('联系');toast('已记录：今天联系了');return}
+    case 'more':{const row=b.closest('.td');if(row)row.classList.toggle('show-act');return}
+    case 'wkly-del':{const it=itemById(b.dataset.item);if(!it)return;snapshot();const w=(it.weekly||[]).find(x=>x.id===id);if(w)freezeSeries(it,w);it.weekly=(it.weekly||[]).filter(x=>x.id!==id);commit('删除每周任务');toast('已删除每周任务，完成过的周保留',true);return}
+    case 'todo-del':snapshot();deleteTodo(id);commit('删除 To-Do');toast('已删除 To-Do',true);return;
+    case 'log-del':snapshot();D.logs=D.logs.filter(l=>l.id!==id);commit('删除进展');toast('已删除进展',true);return;
+    case 'wk-toggle':{if(inWeek(id,v))weekRemove(v,id);else weekAdd(v,id);commit('周计划');return}
+    case 'wk-add':weekAdd(v,id);commit('周计划');return;
+    case 'wk-remove':weekRemove(v,id);commit('周计划');return;
+    case 'wk-go':{const k=headOf(v);U.week=k===CUR_WK?'':k}saveUI();if(U.tab!=='week')U.tab='week';render();window.scrollTo({top:0});return;
+    case 'wk-carry':{const w=ensureWeek(v);for(const tid of planIds(addWeeks(v,-1))){const t=todoById(tid);if(t&&!t.done&&!t.del&&!inWeek(tid,v))weekAdd(v,tid)}commit('周计划');toast('已移过来');return}
+    case 'blk-edit':T.editBlock=id;render();{const n=document.getElementById('blk-text-'+id);if(n)n.focus()}return;
+    case 'blk-cancel':T.editBlock='';render();return;
+    case 'step-edit':T.editBlock=T.editBlock==='st:'+id?'':'st:'+id;render();return;
+    case 'rate':D.rate[id]=+v;D.rateAt=TODAY_ISO;commit('自评');return;
+    case 'absorb-del':snapshot();D.absorb=D.absorb.filter(x=>x.id!==id);commit('待吸收');toast('已删除',true);return;
+    case 'inbox-del':snapshot();D.inbox=D.inbox.filter(n=>n.id!==id);commit('随手记');toast('已删除',true);return;
+    case 'ch-today':{const c=D.channels.find(x=>x.id===id);if(c){c.date=TODAY_ISO;commit('曝光渠道');toast('已记录：今天更新')}return}
+    case 'stu-proj':{const s=(D.students||[]).find(x=>x.id===id);if(!s)return;const p=s.projects||[];s.projects=p.includes(v)?p.filter(x=>x!==v):[...p,v];commit('学生分配');return}
+    case 'student-add':T.addingStudent=true;U.exp['r-stu']=true;render();{const n=document.getElementById('stu-new');if(n)n.focus()}return;
+    case 'student-edit':T.editStudent=id;render();{const n=document.getElementById('stu-name-'+id);if(n)n.focus()}return;
+    case 'student-cancel':T.addingStudent=false;T.editStudent='';render();return;
+    case 'student-del':snapshot();D.students=(D.students||[]).filter(x=>x.id!==id);commit('学生');toast('已删除学生',true);return;
+    case 'conv-new':T.editConv='new';U.cfWho='';U.cfTag='';U.exp['n-talks']=true;render();{const n=document.getElementById('cv-who-new');if(n)n.focus()}return;
+    case 'conv-edit':T.editConv=id;render();return;
+    case 'conv-cancel':T.editConv='';render();return;
+    case 'conv-del':snapshot();D.convs=D.convs.filter(c=>c.id!==id);T.editConv='';commit('对话记录');toast('已删除对话',true);return;
+    case 'sync-now':Sync.pending?Sync.push():Sync.refresh().then(()=>{if(Sync.status==='ok')toast('已是最新')});return;
+    case 'download':download();return;
+    case 'reload':location.replace(location.pathname+'?v='+encodeURIComponent(document.getElementById('update').dataset.v||Date.now())+location.hash);return;
+    case 'import-confirm':if(T.pendingImport){D=adopt(T.pendingImport);T.pendingImport=null;T.confirm='';commit('导入备份');toast('已导入')}return;
+    case 'import-cancel':T.pendingImport=null;T.confirm='';render();return;
+    case 'connect':T.connectStage='';T.connectErr='';renderConnect();return;
+    case 'connect-cancel':T.connectErr='';document.getElementById('panels').dataset.ready='';render();return;
+    case 'disconnect':if(Sync.pending||Sync.pushing){toast('请先同步，或下载备份');return}if(T.confirm!=='disconnect'){T.confirm='disconnect';render();return}ls.del(CFG_KEY);ls.del(CACHE_KEY);history.replaceState(null,'',location.pathname);location.reload();return;
+    default:return;
+  }
+  saveUI();render();
+});
+document.getElementById('sync').addEventListener('click',()=>{if(!D)return;if(/error|offline/.test(Sync.status)){Sync.push();return}if(Sync.status==='auth'){T.connectStage='';T.connectErr='Token 失效或被撤销，请重新粘贴一个。';renderConnect();return}setTab('settings')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Sync.refresh();else if(Sync.pending&&!Sync.pushing)Sync.push()});
+window.addEventListener('online',()=>{if(Sync.pending)Sync.push()});
+
+function saveTodoEdit(inp){T.editTodo='';const val=inp.value.replace(/\s*\n\s*/g,' ').trim();
+  if(inp.dataset.edit==='wkly'){const id=inp.dataset.id,it=itemById(inp.dataset.item);const w=it&&(it.weekly||[]).find(x=>x.id===id);
+    /* a ticked line in the week plan: change only that week's record (and its progress-log line) */
+    const rw=inp.dataset.rec;if(rw){const r=recOf(rw,id);if(r&&val&&val!==(r.t||(w&&w.t))){D.weeks[rw].rec[id]=Object.assign({},r,{t:val,item:r.item||(it?it.id:'')});for(const l of D.logs)if(l.rec===id&&l.wk===rw)l.t='每周：'+val;commit('修改这周的记录')}else render();return}
+    if(w&&val&&val!==w.t){freezeSeries(it,w);w.t=val;commit('修改每周任务')}else render();return}
+  const td=todoById(inp.dataset.id);if(td&&val&&val!==td.t){td.t=val;commit('修改 To-Do')}else render()}
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&(t.dataset.edit==='todo'||t.dataset.edit==='wkly')&&T.editTodo===t.dataset.key)saveTodoEdit(t)});
+document.addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||!(t.dataset.edit==='todo'||t.dataset.edit==='wkly'))return;
+  if(e.key==='Escape'){T.editTodo='';render();return}
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(t.form&&t.form.requestSubmit)t.form.requestSubmit();else saveTodoEdit(t)}});
+
+const BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'dev';
+let lastCheck=0;
+async function checkUpdate(){
+  if(!/^https?:/.test(location.protocol)||Date.now()-lastCheck<60000)return;lastCheck=Date.now();
+  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=/<meta name="app-build" content="([^"]+)"/.exec(await r.text());
+    if(m&&m[1]!==BUILD&&BUILD!=='dev'){const bar=document.getElementById('update');bar.dataset.v=m[1];bar.hidden=false}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+
+/* ============================== search ============================== */
+const q=document.getElementById('q'),res=document.getElementById('results');let hits=[];
+const PANELNAME=Object.assign({settings:'设置'},TABNAME);
+function textOf(el){let s='';const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('select,button.x,.due,input,.wkb,.ichip')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});while(w.nextNode())s+=w.currentNode.nodeValue+' ';return s.replace(/\s+/g,' ').trim()}
+function doSearch(){
+  const term=q.value.trim().toLowerCase();if(!term||!D){res.hidden=true;return}
+  renderAllPanels();hits=[];
+  for(const el of document.querySelectorAll('#panels [data-find]')){const txt=textOf(el);const i=txt.toLowerCase().indexOf(term);if(i<0)continue;
+    hits.push({el,txt,i,tab:el.closest('[data-panel]').dataset.panel});if(hits.length>=50)break}
+  res.innerHTML=hits.length?hits.map((h,k)=>{const a=Math.max(0,h.i-36),b=Math.min(h.txt.length,h.i+term.length+60);
+    return `<button type="button" data-hit="${k}"><span class="rt">${PANELNAME[h.tab]}</span>${a>0?'…':''}${esc(h.txt.slice(a,h.i))}<mark>${esc(h.txt.slice(h.i,h.i+term.length))}</mark>${esc(h.txt.slice(h.i+term.length,b))}${b<h.txt.length?'…':''}</button>`}).join('')
+    :`<div class="empty">没有找到「${esc(q.value.trim())}」。</div>`;
+  res.hidden=false}
+q.addEventListener('input',doSearch);
+q.addEventListener('focus',()=>{if(q.value.trim())doSearch()});
+q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';res.hidden=true;q.blur()}if(e.key==='Enter'){const f=res.querySelector('button');if(f)f.click()}});
+res.addEventListener('mousedown',e=>e.preventDefault());  // tapping a result must not blur the field first (on a phone the field would fold away under the finger)
+res.addEventListener('click',e=>{const b=e.target.closest('[data-hit]');if(!b)return;const h=hits[+b.dataset.hit];res.hidden=true;q.blur();if(!h)return;
+  U.tab=h.tab;saveUI();try{history.replaceState(null,'','#'+h.tab)}catch(e){}renderTabs();for(const id of PANEL_IDS)document.getElementById('p-'+id).hidden=id!==h.tab;
+  reveal(h.el);requestAnimationFrame(()=>flash(h.el))});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
+
+/* ============================== winter snowfall ============================== */
+const Snow=(()=>{
+  const cv=document.getElementById('snow-canvas'),ctx=cv&&cv.getContext('2d');
+  const rm=matchMedia('(prefers-reduced-motion: reduce)'),dm=matchMedia('(prefers-color-scheme: dark)');
+  const m=NOW.getMonth()+1,day=NOW.getDate();
+  const xmas=m===12&&day>=20&&day<=26,season=(m===12&&day>=15)||(m===1&&day<=5);
+  let w=0,h=0,dpr=1,raf=0,last=0,flakes=[],sprites=[],mx=-999,my=-999,mvx=0,mvy=0;
+  const isDark=()=>U.theme==='dark'||(U.theme!=='light'&&dm.matches);
+  const mode=()=>U.snow==='heavy'?'heavy':(U.snow==='on'||((U.snow||'auto')==='auto'&&season&&!rm.matches))?'normal':'off';
+  const active=()=>mode()!=='off';
+  function buildSprites(){
+    if(!ctx)return;const dark=isDark();sprites=[];
+    /* 0 & 1: six-pointed dendritic ice crystals; 2: soft pearl snow bokeh; 3: warm champagne-gold festive dust */
+    for(let kind=0;kind<4;kind++){
+      const sz=Math.round((kind<2?34:24)*dpr),c=document.createElement('canvas');c.width=c.height=sz;
+      const g=c.getContext('2d'),mid=sz/2;
+      if(kind<2){
+        const R=sz*0.38;g.translate(mid,mid);g.lineCap='round';g.lineJoin='round';
+        g.shadowBlur=(dark?4.5:4)*dpr;g.shadowColor=dark?'rgba(180,216,255,.5)':'rgba(98,136,188,.52)';
+        g.strokeStyle=dark?'rgba(244,249,255,.93)':'rgba(255,255,255,.98)';g.lineWidth=1.35*dpr;
+        for(let a=0;a<6;a++){
+          g.save();g.rotate(a*Math.PI/3);
+          g.beginPath();g.moveTo(0,0);g.lineTo(0,-R);
+          const b1=R*0.45,s1=R*(kind?0.24:0.28),b2=R*0.74,s2=R*0.17;
+          g.moveTo(-s1,-b1-s1*0.65);g.lineTo(0,-b1);g.lineTo(s1,-b1-s1*0.65);
+          g.moveTo(-s2,-b2-s2*0.65);g.lineTo(0,-b2);g.lineTo(s2,-b2-s2*0.65);
+          g.stroke();g.restore();
+        }
+        if(!dark){
+          g.shadowBlur=0;g.strokeStyle='rgba(128,162,208,.36)';g.lineWidth=0.7*dpr;
+          for(let a=0;a<6;a++){g.save();g.rotate(a*Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-R*0.92);g.stroke();g.restore()}
+        }
+      }else{
+        const R=sz*0.44,gr=g.createRadialGradient(mid,mid,0,mid,mid,R);
+        if(kind===3){
+          gr.addColorStop(0,dark?'rgba(250,224,168,.95)':'rgba(226,178,98,.88)');
+          gr.addColorStop(0.45,dark?'rgba(228,185,118,.48)':'rgba(212,165,98,.38)');
+          gr.addColorStop(1,'rgba(212,165,98,0)');
+        }else if(dark){
+          gr.addColorStop(0,'rgba(248,251,255,.95)');gr.addColorStop(0.5,'rgba(214,232,255,.45)');gr.addColorStop(1,'rgba(214,232,255,0)');
+        }else{
+          gr.addColorStop(0,'rgba(255,255,255,.98)');gr.addColorStop(0.42,'rgba(232,241,252,.82)');
+          gr.addColorStop(0.74,'rgba(136,168,212,.32)');gr.addColorStop(1,'rgba(136,168,212,0)');
+        }
+        g.fillStyle=gr;g.beginPath();g.arc(mid,mid,R,0,Math.PI*2);g.fill();
+      }
+      sprites.push(c);
+    }
+  }
+  function spawn(init){
+    const z=0.26+Math.pow(Math.random(),1.18)*0.74,r=Math.random();
+    const kind=z>0.52&&r<0.30?(r<0.15?0:1):(r>0.87?3:2);
+    const sz=kind<2?(12.5+z*13):(4.5+z*8.5);
+    return {x:Math.random()*(w||innerWidth),y:init?Math.random()*(h||innerHeight):-sz-Math.random()*48,
+      z,kind,sz,vy:0.42+z*1.08,vx:(Math.random()-.5)*0.34,dx:0,dy:0,
+      ph:Math.random()*Math.PI*2,fq:0.00075+Math.random()*0.00095,sw:0.32+z*0.64,
+      ang:Math.random()*Math.PI*2,spin:(Math.random()-.5)*0.016,op:kind<2?(0.68+z*0.30):(0.56+z*0.42)};
+  }
+  function wantCount(){
+    const heavy=mode()==='heavy';
+    if(w<600)return heavy?205:128;
+    return Math.min(heavy?460:310,Math.max(heavy?340:220,Math.round((w*h)/(heavy?4200:6600))));
+  }
+  function resize(){
+    if(!cv)return;dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);buildSprites();
+    const want=wantCount();
+    while(flakes.length<want)flakes.push(spawn(true));
+    if(flakes.length>want)flakes.length=want;
+  }
+  function tick(t){
+    if(!active()||document.hidden){raf=0;return}
+    const dt=last?Math.min(2.2,(t-last)/16.67):1;last=t;
+    const boost=mode()==='heavy'?1.26:1;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    const breeze=(Math.sin(t*0.00024)*0.36+Math.sin(t*0.00063)*0.18)*boost;
+    mvx*=0.9;mvy*=0.9;
+    for(let i=0;i<flakes.length;i++){
+      const f=flakes[i];
+      const dxm=f.x-mx,dym=f.y-my,d2=dxm*dxm+dym*dym;
+      if(d2<13000&&d2>4){const k=(1-d2/13000)*0.16*f.z,inv=1/Math.sqrt(d2);f.dx+=(dxm*inv*1.2+mvx*0.08)*k;f.dy+=(dym*inv*0.6+mvy*0.05)*k}
+      f.dx*=0.95;f.dy*=0.95;
+      f.x+=(f.vx*boost+breeze*f.z+Math.sin(t*f.fq+f.ph)*f.sw*boost+f.dx)*dt;
+      f.y+=(f.vy*boost+f.dy)*dt;
+      if(f.kind<2)f.ang+=f.spin*dt;
+      const pad=f.sz+16;
+      if(f.y>h+pad){Object.assign(f,spawn(false));f.y=-pad}
+      else if(f.x>w+pad)f.x=-pad;
+      else if(f.x<-pad)f.x=w+pad;
+      const sp=sprites[f.kind];if(!sp)continue;
+      ctx.globalAlpha=f.op;
+      if(f.kind<2){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.ang);ctx.drawImage(sp,-f.sz/2,-f.sz/2,f.sz,f.sz);ctx.restore()}
+      else ctx.drawImage(sp,f.x-f.sz/2,f.y-f.sz/2,f.sz,f.sz);
+    }
+    ctx.globalAlpha=1;raf=requestAnimationFrame(tick);
+  }
+  function paintBtn(){
+    const b=document.getElementById('snow-btn');if(!b)return;const md=mode(),on=md!=='off';
+    b.setAttribute('aria-pressed',on);
+    b.textContent=md==='heavy'?(xmas?'🎄 漫天大雪':'❄ 漫天大雪'):on?(xmas?'🎄 圣诞飘雪':'❄ 飘雪中'):(xmas?'🎄 飘雪':'❄ 飘雪');
+  }
+  function sync(){
+    const on=active(),r=document.documentElement;
+    r.classList.toggle('snow-on',on);r.classList.toggle('xmas',xmas);paintBtn();
+    if(on&&cv){if(!w)resize();else{const want=wantCount();while(flakes.length<want)flakes.push(spawn(true));if(flakes.length>want)flakes.length=want}if(!raf&&!document.hidden){last=0;raf=requestAnimationFrame(tick)}}
+    else if(raf){cancelAnimationFrame(raf);raf=0;if(ctx)ctx.clearRect(0,0,cv.width,cv.height)}
+  }
+  addEventListener('resize',()=>{if(active())resize()},{passive:true});
+  addEventListener('pointermove',e=>{if(!active())return;mvx=Math.max(-18,Math.min(18,e.clientX-mx));mvy=Math.max(-18,Math.min(18,e.clientY-my));mx=e.clientX;my=e.clientY},{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&active()&&!raf){last=0;raf=requestAnimationFrame(tick)}});
+  if(dm.addEventListener){dm.addEventListener('change',()=>buildSprites());rm.addEventListener('change',sync)}
+  return {active,mode,sync,xmas,retheme:()=>{if(w)buildSprites()}};
+})();
+
+/* ============================== boot ============================== */
+/* template: the example data is written around one week (exampleAnchor); move every date to the viewer's week.
+   Plain ISO weeks on purpose: addWeeks steps over merged weeks, which belong to the data already loaded, not to the example. */
+function rebaseExample(d){
+  if(!d||!d.exampleAnchor)return d;
+  const k=Math.round((Date.parse(iso(weekMonday(isoWeek(TODAY)))+'T00:00:00Z')-Date.parse(d.exampleAnchor+'T00:00:00Z'))/6048e5);delete d.exampleAnchor;if(!k)return d;
+  const day=s=>new Date(Date.parse(s+'T00:00:00Z')+k*6048e5).toISOString().slice(0,10);
+  const walk=v=>{if(Array.isArray(v))return v.map(walk);
+    if(v&&typeof v==='object'){const o={};for(const [key,x] of Object.entries(v))o[/^\d{4}-W\d{2}$/.test(key)?isoStep(key,k):key]=walk(x);return o}
+    if(typeof v==='string'){if(/^\d{4}-\d{2}-\d{2}$/.test(v))return day(v);if(/^\d{4}-W\d{2}$/.test(v))return isoStep(v,k)}
+    return v};
+  return walk(d)}
+async function boot(){
+  const h0=(location.hash||'').slice(1);const h=(h0==='intern'||h0==='visit')?'exp':h0;if(U.tab==='intern'||U.tab==='visit')U.tab='exp';if(U.pickArea&&!SECNAME[U.pickArea])U.pickArea='';if(PANELS[h])U.tab=h;if(!PANELS[U.tab])U.tab='week';U.week='';
+  paintToday();
+  applyTheme();
+  document.documentElement.dataset.sec=U.tab||'week';
+  Snow.sync();
+  renderConnect()
+}
+window.addEventListener('beforeunload',e=>{if(Sync.pending||Sync.pushing){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!Sync.pending)location.reload()});
+if(window.top===window.self)boot();else document.body.textContent='请在独立窗口打开';
+})();
+</script>
+</body>
+</html>
