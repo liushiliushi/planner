@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0dHTbvjY7RJPLeTBXkZ79qz9ROstyrFI61S2eiMpDQc='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sswFNp42yXR/1vs+67m5PnteCOaEbwU5mgM0K5CXLds='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-5">
+<meta name="app-build" content="planner-pages-6">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PhD Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -895,6 +895,28 @@ html[data-look=magic] .daily-wins{background:linear-gradient(110deg,#342239f5,#1
 #wins-list li:before{content:'✓';color:var(--ok)}
 html[data-look=magic] .day-nav{width:fit-content;max-width:100%}
 </style>
+<style>
+.td.ln.has-grip:not(:has(.td-edit)){padding-left:25px}
+.td.ln.has-grip.focus:not(:has(.td-edit)){padding-left:33px}
+.td.ln>.grip{position:absolute;top:4px;left:0;display:grid;place-items:center;width:23px;height:32px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:var(--muted);opacity:.62;padding:0;border:0;background:transparent;border-radius:6px;cursor:grab}
+.td.ln.focus>.grip{left:8px}
+.td.ln>.grip:hover,.td.ln>.grip:focus-visible,.sorting .moving>.grip{opacity:1;color:var(--ink);background:var(--sunk)}
+.grip svg{pointer-events:none}
+.td.ln:has(.td-edit)>.grip{display:none}
+@media(max-width:560px){
+.td.ln.has-grip:not(:has(.td-edit)){padding-left:54px}
+.td.ln.has-grip.focus:not(:has(.td-edit)){padding-left:62px}
+.td.ln.has-grip:not(:has(.td-edit))>input[type=checkbox]{left:28px}
+.td.ln.has-grip.focus:not(:has(.td-edit))>input[type=checkbox]{left:36px}
+.td.ln>.grip{width:28px;height:38px;top:1px}
+}
+body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.sorting .td.ln>.act{visibility:hidden}
+.sorting .td.ln.moving{z-index:25;opacity:.97;border-radius:10px;background:var(--surface);box-shadow:0 6px 22px var(--shadow),0 0 0 1px var(--sec-c);pointer-events:none;transition:none!important}
+.sorting .td.ln.drop-before:after,.sorting .td.ln.drop-after:after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--sec-c);border-radius:8px;z-index:26}
+.sorting .td.ln.drop-before:after{top:-1px}
+.sorting .td.ln.drop-after:after{bottom:-1px}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -1511,7 +1533,7 @@ const Joy=(()=>{
   }
   let last=0
   document.addEventListener('pointermove',e=>{
-    if(U.look!=='magic'||e.pointerType!=='mouse'||!enabled()||e.timeStamp-last<42||e.target.closest('input,textarea,select'))return
+    if(document.body.classList.contains('sorting')||U.look!=='magic'||e.pointerType!=='mouse'||!enabled()||e.timeStamp-last<42||e.target.closest('input,textarea,select'))return
     last=e.timeStamp
     sprite(e.clientX,e.clientY,'✦','#ffdc89',7+Math.random()*7,[frame(0,0,.9,0,.94),frame(Math.random()*14-7,22,0,85,0)],440)
   },{passive:true})
@@ -1898,7 +1920,137 @@ addEventListener('resize',()=>{placeInd(false);if(U.tab)fitAll(document.getEleme
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeInd(false));
 function ensurePanels(){const host=document.getElementById('panels');if(host.dataset.ready)return;
   host.innerHTML=PANEL_IDS.map(id=>`<div class="panel" data-panel="${id}" id="p-${id}" role="tabpanel" hidden></div>`).join('');host.dataset.ready='1'}
-function renderPanel(id){document.getElementById('p-'+id).innerHTML=PANELS[id]();T.stale[id]=false}
+// A shared task order is applied only in project lists and the day/week plan.
+// Keep completion and priority groups intact. Timeline rows remain chronological.
+const TaskSort=(()=>{
+  let drag=null
+  const key=row=>row.dataset.sortKey
+  const group=row=>row.classList.contains('done')?'done':row.classList.contains('focus')?'focus':'open'
+  const peers=row=>[...row.parentElement.children].filter(x=>key(x)&&group(x)===group(row))
+  function prepare(panel){
+    const ranks=new Map((Array.isArray(D.taskOrder)?D.taskOrder:[]).map((id,i)=>[id,i]))
+    for(const list of panel.querySelectorAll('.it .todos,.plan .todos')){
+      const rows=[...list.children].filter(row=>row.matches('.td.ln'))
+      if(rows.length<2)continue
+      const groups=new Map()
+      for(const row of rows){
+        const box=row.querySelector(':scope > input[type=checkbox]')
+        if(!box)continue
+        row.dataset.sortKey=box.dataset.act+':'+box.dataset.id
+        const g=group(row)
+        if(!groups.has(g))groups.set(g,[])
+        groups.get(g).push(row)
+      }
+      for(const items of groups.values()){
+        items.sort((a,b)=>(ranks.get(key(a))??Infinity)-(ranks.get(key(b))??Infinity))
+        for(const row of items){
+          list.append(row)
+          if(items.length<2)continue
+          row.classList.add('has-grip')
+          const btn=document.createElement('button')
+          btn.type='button';btn.className='grip'
+          btn.title='拖动排序，或按 ↑ ↓ 调整顺序'
+          btn.setAttribute('aria-label','调整顺序：'+(row.querySelector('.td-t')?.textContent||'待办'))
+          btn.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown')
+          btn.innerHTML='<svg aria-hidden="true" width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="3" cy="15" r="1.5"/><circle cx="9" cy="15" r="1.5"/></svg>'
+          row.append(btn)
+        }
+      }
+    }
+  }
+  function move(row,rows,to,keyboard=false){
+    const from=rows.indexOf(row)
+    if(from===to||to<0||to>=rows.length)return
+    const old=Array.isArray(D.taskOrder)?D.taskOrder:[]
+    const ids=rows.map(key),scope=new Set(ids)
+    const known=new Set(old)
+    const full=old.concat(ids.filter(x=>!known.has(x)))
+    ids.splice(to,0,...ids.splice(from,1))
+    // Replace only visible slots so filtering to a day leaves other days untouched.
+    let pos=0
+    D.taskOrder=full.map(x=>scope.has(x)?ids[pos++]:x)
+    if(from<to)rows[to].after(row);else rows[to].before(row)
+    for(const id of PANEL_IDS)if(id!==U.tab)T.stale[id]=true
+    Sync.changed('调整待办顺序')
+    if(keyboard)row.querySelector('.grip').focus({preventScroll:true})
+    if(Motion.ok())row.animate([{backgroundColor:'var(--accent-soft)'},{backgroundColor:'transparent'}],{duration:440})
+  }
+  function clearMark(s){
+    s.mark?.classList.remove('drop-before','drop-after');s.mark=null
+  }
+  function update(){
+    const s=drag
+    if(!s||!s.started)return
+    if(!s.row.isConnected)return end(false)
+    const dy=s.y-s.start+window.scrollY-s.scroll
+    const low=s.rows[0]===s.row?0:s.rows[0].getBoundingClientRect().top-s.top+window.scrollY-s.scroll
+    const last=s.rows[s.rows.length-1]
+    const high=last===s.row?0:last.getBoundingClientRect().bottom-s.top-s.height+window.scrollY-s.scroll
+    s.row.style.transform='translateY('+Math.max(low,Math.min(high,dy))+'px)'
+    const center=s.handleCenter+s.y-s.start
+    const to=s.rest.filter(el=>{const r=el.querySelector('.grip').getBoundingClientRect()
+      return center>r.top+r.height/2-Math.sign(dy)*Math.min(10,r.height/3)}).length
+    if(to!==s.to){
+      s.to=to;clearMark(s)
+      if(to!==s.from){
+        s.mark=s.rows[to]
+        s.mark.classList.add(to<s.from?'drop-before':'drop-after')
+      }
+    }
+  }
+  function scroll(){
+    const s=drag
+    if(!s||!s.started)return
+    const y=s.y,speed=y<86&&y<s.start?-Math.min(14,(86-y)/4):y>innerHeight-60&&y>s.start?Math.min(14,(y-innerHeight+60)/4):0
+    if(speed){window.scrollBy(0,speed);update()}
+    if(drag)s.frame=requestAnimationFrame(scroll)
+  }
+  function end(save){
+    const s=drag;if(!s)return
+    drag=null;cancelAnimationFrame(s.frame);clearMark(s)
+    document.body.classList.remove('sorting')
+    s.row.classList.remove('moving');s.row.style.removeProperty('transform')
+    if(s.btn.hasPointerCapture(s.id))s.btn.releasePointerCapture(s.id)
+    if(save&&s.started&&s.row.isConnected)move(s.row,s.rows,s.to)
+  }
+  document.addEventListener('pointerdown',e=>{
+    const btn=e.target.closest('.grip')
+    if(!btn||drag||e.button!==0||!e.isPrimary)return
+    const row=btn.parentElement,rows=peers(row),r=row.getBoundingClientRect()
+    if(rows.length<2)return
+    e.preventDefault()
+    btn.setPointerCapture(e.pointerId)
+    drag={id:e.pointerId,row,rows,btn,top:r.top,height:r.height,handleCenter:btn.getBoundingClientRect().top+btn.offsetHeight/2,rest:rows.filter(x=>x!==row),from:rows.indexOf(row),to:rows.indexOf(row),start:e.clientY,y:e.clientY,scroll:window.scrollY}
+  })
+  document.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    drag.y=e.clientY
+    if(!drag.started&&Math.abs(drag.start-drag.y)>=4){
+      drag.started=true;drag.row.classList.add('moving');document.body.classList.add('sorting')
+      drag.frame=requestAnimationFrame(scroll)
+    }
+    update()
+  })
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{
+    if(drag?.id!==e.pointerId)return
+    if(type==='pointerup'&&drag.started){drag.y=e.clientY;update()}
+    end(type==='pointerup')
+  })
+  window.addEventListener('blur',()=>end(false))
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&drag){end(false);return}
+    if(!e.target.matches('.grip')||!['ArrowUp','ArrowDown'].includes(e.key)||drag)return
+    e.preventDefault();const row=e.target.parentElement,rows=peers(row)
+    move(row,rows,rows.indexOf(row)+(e.key==='ArrowUp'?-1:1),true)
+  })
+  return {prepare,cancel:()=>end(false)}
+})()
+
+function renderPanel(id){
+  const panel=document.getElementById('p-'+id)
+  if(id===U.tab)TaskSort.cancel()
+  panel.innerHTML=PANELS[id]();TaskSort.prepare(panel);T.stale[id]=false
+}
 function render(){
   if(!D)return;document.getElementById('settings-btn').hidden=false;ensurePanels();document.querySelector('.search').hidden=false;
   if(!PANELS[U.tab])U.tab='week';
