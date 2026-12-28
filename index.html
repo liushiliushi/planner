@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gNCTbMztPw6WFbEFixi4PqbyxqcH0Kaq/I0zfnDKYvY='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFSWDCwPeLOuNCnRJmD/j8PyWJ+KqjMXSz+7RER0TEM='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-9">
+<meta name="app-build" content="planner-pages-10">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PhD Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -920,6 +920,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 <style>
 @media(max-width:430px){.tabs .tab{padding-inline:clamp(6px,calc((100vw - 240px)/12),13px)}}
 </style>
+<style>.tag.rolled{background:var(--accent-soft);color:var(--accent);font-weight:600}</style>
 </head>
 <body>
 <header class="mast">
@@ -1129,13 +1130,25 @@ const areaItems=(area,kind)=>D.items.filter(x=>x.area===area&&(!kind||x.kind===k
 const week=wk=>D.weeks[headOf(wk)]||{plan:[],goals:'',review:'',rec:{},focus:{}};
 function ensureWeek(wk){wk=headOf(wk);if(!D.weeks[wk])D.weeks[wk]={plan:[],goals:'',review:'',rec:{},focus:{}};const w=D.weeks[wk];w.plan=w.plan||[];w.rec=w.rec||{};w.focus=w.focus||{};PLAN_CACHE={};return w}
 let PLAN_CACHE={};
+// Show the same task on its original day and, while open, on the current day.
+// A late completion stays visible on the day it was checked, including across weeks.
+const plannedDay=t=>t.scheduled||(!t.weekOnly&&t.ddl)||''
+function rollsTo(t,day){
+  const from=plannedDay(t)
+  return !!from&&from<day&&!t.del&&(t.done?t.doneAt===day:day===TODAY_ISO)
+}
 function planIds(wk){if(PLAN_CACHE[wk])return PLAN_CACHE[wk];
   const W=week(wk);const [mon,sun]=weekRange(wk);const skip=W.skip||{};
   const auto=liveTodos().filter(t=>t.ddl&&!skip[t.id]&&((t.ddl>=mon&&t.ddl<=sun)||(wk===CUR_WK&&t.ddl<mon&&!t.done))).sort((a,b)=>a.ddl<b.ddl?-1:1).map(t=>t.id);
-  const ids=[...(W.plan||[]).filter(id=>!skip[id]&&visibleItem(itemById(todoById(id)?.item))),...auto];return PLAN_CACHE[wk]=[...new Set(ids)]}
+  const carried=liveTodos().filter(t=>{
+    if(skip[t.id])return false
+    const day=t.done?t.doneAt:TODAY_ISO
+    return day&&day>=mon&&day<=sun&&rollsTo(t,day)
+  }).map(t=>t.id)
+  const ids=[...(W.plan||[]).filter(id=>!skip[id]&&!todoById(id)?.del&&visibleItem(itemById(todoById(id)?.item))),...auto,...carried];return PLAN_CACHE[wk]=[...new Set(ids)]}
 const inWeek=(id,wk)=>planIds(wk).includes(id);
 function weekAdd(wk,id){const w=ensureWeek(wk);w.skip=w.skip||{};delete w.skip[id];if(!w.plan.includes(id))w.plan.push(id)}
-function weekRemove(wk,id){const entry=todoById(id);if(entry?.scheduled&&planOf(entry.scheduled)===wk)delete entry.scheduled;const w=ensureWeek(wk);w.plan=w.plan.filter(x=>x!==id);delete w.focus[id];const t=todoById(id);if(t&&t.ddl){w.skip=w.skip||{};w.skip[id]=true}}
+function weekRemove(wk,id){const entry=todoById(id);if(entry?.scheduled&&planOf(entry.scheduled)===wk)delete entry.scheduled;const w=ensureWeek(wk);w.plan=w.plan.filter(x=>x!==id);delete w.focus[id];const t=todoById(id);if(t&&(t.ddl||t.scheduled)){w.skip=w.skip||{};w.skip[id]=true}}
 const block=id=>D.blocks[id]||{title:'',type:'list',text:''};
 const addLog=(item,t,extra)=>D.logs.push(Object.assign({id:uid(),item,d:TODAY_ISO,t},extra||{}));
 
@@ -1257,7 +1270,7 @@ function todoLine(t,ctx,o={}){
   const it=itemById(t.item);const cid=`cb-${ctx}-${t.id}`;const wk=o.wk||CUR_WK;
   const ddl=o.noDdl?'':(t.ddl||T.ddlOpen[t.id])?`<input type="date" id="dd-${ctx}-${t.id}" class="ddl" data-act="ddl" data-id="${esc(t.id)}" value="${esc(t.ddl||'')}" aria-label="DDL：${esc(t.t)}">`:(t.done?'':`<button type="button" class="wkb" data-act="ddl-open" data-id="${esc(t.id)}" data-v="${ctx}">DDL</button>`);
   const targetDay=wk===CUR_WK?TODAY_ISO:U.day&&planOf(U.day)===wk?U.day:''
-  const scheduleTag=t.scheduled?`<span class="tag" title="计划日期 ${esc(t.scheduled)}">计划 ${mdShort(t.scheduled)}</span>`:''
+  const scheduleTag=o.carried?`<span class="tag rolled" title="原计划 ${esc(o.carried)}">顺延 · ${mdShort(o.carried)}</span>`:t.scheduled?`<span class="tag" title="计划日期 ${esc(t.scheduled)}">计划 ${mdShort(t.scheduled)}</span>`:''
   const assign=ctx==='wk'&&U.weekMode&&targetDay&&!t.done&&!t.scheduled?`<button type="button" class="wkb" data-act="assign-day" data-id="${esc(t.id)}" data-v="${targetDay}">安排到${targetDay===TODAY_ISO?'今天':mdShort(targetDay)}</button>`:''
   const inW=!o.noWeek&&!t.del&&inWeek(t.id,wk);const foc=o.focus&&isFocus(wk,t.id);
   return `<div class="td ln${t.done?' done':''}${foc?' focus':''}"${o.find?' data-find':''}>
@@ -1292,7 +1305,7 @@ function weeklyLine(it,w,ctx,o={}){const wk=o.wk||CUR_WK;const on=recOn(wk,w.id)
     <input type="checkbox" id="${cid}" data-act="rec" data-id="${esc(w.id)}" data-item="${esc(iid)}" data-v="${wk}"${on?' checked':''}${sk?' disabled':''} aria-label="这周完成：${esc(w.t)}">
     ${T.editTodo===ctx+':'+w.id?`<form class="td-edit" data-form="todo-edit"><textarea class="field" rows="1" id="te-${ctx}-${w.id}" name="t" aria-label="${rec?'修改这周的记录':'修改每周任务'}" data-edit="wkly" data-key="${ctx}:${esc(w.id)}" data-id="${esc(w.id)}" data-item="${esc(iid)}"${rec?` data-rec="${wk}"`:''} autocomplete="off">${esc(w.t)}</textarea></form>`
       :`<button type="button" class="td-t" data-act="todo-edit" data-id="${esc(w.id)}" data-v="${ctx}" title="${rec?'点击修改，只改这一周':'点击修改，完成过的周不变'}"><span class="tx">${md(w.t)}</span></button>`}
-    ${lineEnd(o.chip&&it?itemChip(it):'',`<span class="tag rep" title="${w.gone?'这个每周任务已删除，这周的完成记录保留':'每周自动出现'}">每周</span>${sk?'<span class="tag skip">这周跳过</span>':''}`,
+    ${lineEnd(o.chip&&it?itemChip(it):'',`<span class="tag rep" title="${w.gone?'这个每周任务已删除，这周的完成记录保留':'每周自动出现'}">每周</span>${o.carried?`<span class="tag rolled" title="原计划 ${esc(o.carried)}">顺延 · ${mdShort(o.carried)}</span>`:''}${sk?'<span class="tag skip">这周跳过</span>':''}`,
       `${sk?`<button type="button" class="wkb" data-act="wkly-unskip" data-id="${esc(w.id)}" data-v="${wk}" title="这周还是要做">恢复这周</button>`:''}${foc?focBtn(w.id,wk,true):''}${o.focus?'':focTag(w.id)}`)}
     ${acts?`<span class="act">${acts}</span><button class="more" type="button" data-act="more" aria-label="更多操作">⋯</button>`:''}
   </div>`}
@@ -1561,12 +1574,32 @@ function renderWeek(){
   const wk=daily?planOf(day):headOf(U.week||CUR_WK);const W=week(wk);
   const notes=daily?(W.days?.[day]||{}):W;
 
-  const fallsHere=t=>!daily||t.scheduled===day||(!t.scheduled&&!t.weekOnly&&t.ddl===day)
+  const fallsHere=t=>!daily||plannedDay(t)===day||rollsTo(t,day)
   const repeatsHere=x=>!daily||(x.w.weekday===parseD(day).getDay()&&(!x.w.created||x.w.created<=day))
   const [mon,sun]=weekRange(wk);const [d0,d1]=weekDays(wk);
   const isCur=wk===CUR_WK,isPast=wk<CUR_WK;
   const fullPlan=planIds(wk).map(todoById).filter(Boolean);const plan=fullPlan.filter(fallsHere);
-  const fullWeekly=weeklyFor(wk);const allW=fullWeekly.filter(repeatsHere);const openW=allW.filter(x=>!recOn(wk,x.w.id)),doneW=allW.filter(x=>recOn(wk,x.w.id));
+  const fullWeekly=weeklyFor(wk),allW=fullWeekly.filter(repeatsHere)
+  // Roll the most recent weekly occurrence only until the next one starts.
+  // Keep its original week for completion, undo, skip and focus actions.
+  const origin=new Map()
+  if(daily&&day<=TODAY_ISO){
+    const weekday=parseD(day).getDay()
+    for(const x of fullWeekly){
+      const w=x.w
+      if(w.gone||!Number.isInteger(w.weekday)||w.weekday===weekday)continue
+      const from=dayPlus(day,-((weekday-w.weekday+7)%7))
+      if(w.created&&w.created>from)continue
+      const source=planOf(from),record=recOf(source,w.id)
+      if(skipOn(source,w.id)||(record?record.d!==day:day!==TODAY_ISO))continue
+      if(source!==wk&&recOn(wk,w.id)&&!record)continue
+      origin.set(w.id,{source,from})
+      allW.push({...x,w:{...w,t:record?.t||(x.it?.weekly||[]).find(r=>r.id===w.id)?.t||w.t}})
+    }
+  }
+  const weekFor=w=>origin.get(w.id)?.source||wk
+  const isChecked=w=>recOn(weekFor(w),w.id)
+  const openW=allW.filter(x=>!isChecked(x.w)),doneW=allW.filter(x=>isChecked(x.w));
   const skippedW=weeklyFor(wk,true).filter(repeatsHere).filter(x=>skipOn(wk,x.w.id));
   const done=plan.filter(t=>t.done).length+doneW.length,total=plan.length+allW.length;
   const openPlan=plan.filter(t=>!t.done),donePlan=plan.filter(t=>t.done);
@@ -1578,12 +1611,12 @@ function renderWeek(){
   for(const t of plan)slot(itemById(t.item),t.item).t.push(t);
   /* in every group this week's focus lines come first, on their own: open ones before the rest, and done ones (which
      still go to the end of the group) before the other done ones */
-  const entries=(it,g,fin,chip)=>[...g.w.filter(w=>recOn(wk,w.id)===fin).map(w=>({f:isFocus(wk,w.id),h:weeklyLine(it,w,'wk',{wk,noDel:true,find:true,focus:true,chip})})),
-    ...g.t.filter(t=>!!t.done===fin).sort(byDdl).map(t=>({f:isFocus(wk,t.id),h:todoLine(t,'wk',{wk,remove:true,noWeek:true,noDel:true,find:true,focus:true,chip})}))];
+  const entries=(it,g,fin,chip)=>[...g.w.filter(w=>isChecked(w)===fin).map(w=>({f:isFocus(weekFor(w),w.id),h:weeklyLine(it,w,'wk',{wk:weekFor(w),carried:origin.get(w.id)?.from,noDel:true,find:true,focus:true,chip})})),
+    ...g.t.filter(t=>!!t.done===fin).sort(byDdl).map(t=>({f:isFocus(wk,t.id),h:todoLine(t,'wk',{wk,carried:daily&&rollsTo(t,day)?plannedDay(t):'',remove:true,noWeek:true,noDel:true,find:true,focus:true,chip})}))];
   const focusFirst=es=>[...es.filter(e=>e.f),...es.filter(e=>!e.f)].map(e=>e.h).join('');
   const lines=(it,g,fin,chip)=>focusFirst(entries(it,g,fin,chip));
   const planHtml=CARDS.filter(([a])=>byArea[a]).map(([a,nm])=>{const groups=Object.entries(byArea[a]).sort(([x],[y])=>{const p=itemById(x),q=itemById(y);return secRank(p)-secRank(q)||byProj(p||{},q||{})});
-    let tot=0,dn=0;for(const [,g] of groups){tot+=g.w.length+g.t.length;dn+=g.w.filter(w=>recOn(wk,w.id)).length+g.t.filter(t=>t.done).length}
+    let tot=0,dn=0;for(const [,g] of groups){tot+=g.w.length+g.t.length;dn+=g.w.filter(isChecked).length+g.t.filter(t=>t.done).length}
     /* in 科研 every lead project keeps its own group; the participate projects share one, each line tagged with its project */
     const part=a==='research'?groups.filter(([iid])=>{const it=itemById(iid);return it&&it.kind!=='proj'}):[];
     /* in 其他 each module (杂事, 维度, 思考) starts with a small label in its own tab colour, so the modules stay apart */
