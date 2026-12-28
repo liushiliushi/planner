@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wu8Ez0qdGlZnLCAkT2qpBFZVKID39N2jTD5WwYYgv9A='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gy60yHz3hmpuB61rmrXMkORKaYCY5ceWCRk9YDvVaH8='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-13">
+<meta name="app-build" content="planner-pages-14">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.cxPage{max-width:830px;margin:0 auto 42px;overflow-wrap:anywhere}
 .cxLine,.cxBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cxLine{justify-content:space-between}
@@ -947,7 +947,25 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 <style>
 @media(max-width:430px){.tabs .tab{padding-inline:clamp(6px,calc((100vw - 240px)/12),13px)}}
 </style>
-<style>.tag.rolled{background:var(--accent-soft);color:var(--accent);font-weight:600}</style>
+<style>.tag.rolled{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.priorityTitle{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;padding:3px 0 12px;border-bottom:1px solid var(--hair)}
+.priorityTitle h2{font:700 18px/1.35 var(--f-body);margin:0}
+.priorityTitle span{font-size:12px;color:var(--muted)}
+.priority .priorityProject{background:none;border:0;cursor:pointer;grid-column:t/end;grid-row:1;justify-self:start;max-width:100%;font:700 16px/1.4 var(--f-body);color:var(--ink);text-align:left;overflow-wrap:anywhere;padding:0;margin:0 0 4px}
+.priority .priorityProject:hover{color:var(--accent)}
+.priority .td.ln.done .priorityProject{color:var(--muted)}
+.priority .td.ln:not(.done)+.td.done{border-top:2px solid var(--line);margin-top:8px}
+.priority .td.ln>.grip{opacity:.85}
+@media(min-width:561px){
+ .priority .td.ln>.td-t,.priority .td-s>.td-i,.priority .td-s>.td-g,.priority .td.ln>.more,.priority .td.ln:not(.show-act)>.act{grid-row:2}
+ .priority .td.ln.done:not(:has(.td-edit)){padding-left:25px}
+}
+@media(max-width:560px){
+ .priority .priorityProject{flex:0 0 100%;margin-bottom:1px}
+ .priority .td.ln:not(.has-grip):not(:has(.td-edit)){padding-left:54px}
+ .priority .td.ln:not(.has-grip):not(:has(.td-edit))>input[type=checkbox]{left:28px}
+}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -1293,6 +1311,11 @@ function wkBtn(t,wk){const on=inWeek(t.id,wk);return `<button type="button" clas
    boxes of their own so they line up row under row; the other actions are not in it and take no room while unused
    (see .td.ln in the styles) */
 const lineEnd=(chip,info,tog)=>chip||info||tog?`<span class="td-s">${chip}${info?`<span class="td-i">${info}</span>`:''}${info||tog?`<span class="td-g">${tog}</span>`:''}</span>`:'';
+function priorityProject(it){
+  if(!it)return '<span class="priorityProject">已删除的条目</span>'
+  const [tab,sub]=tabFor(it)
+  return `<button class="priorityProject" type="button" data-act="goto" data-tab="${tab}" data-sub="${sub}" data-target="it-${esc(it.id)}">${esc(it.kind==='promo'?label(it):it.title)}</button>`
+}
 function todoLine(t,ctx,o={}){
   const it=itemById(t.item);const cid=`cb-${ctx}-${t.id}`;const wk=o.wk||CUR_WK;
   const ddl=o.noDdl?'':(t.ddl||T.ddlOpen[t.id])?`<input type="date" id="dd-${ctx}-${t.id}" class="ddl" data-act="ddl" data-id="${esc(t.id)}" value="${esc(t.ddl||'')}" aria-label="DDL：${esc(t.t)}">`:(t.done?'':`<button type="button" class="wkb" data-act="ddl-open" data-id="${esc(t.id)}" data-v="${ctx}">DDL</button>`);
@@ -1302,6 +1325,7 @@ function todoLine(t,ctx,o={}){
   const inW=!o.noWeek&&!t.del&&inWeek(t.id,wk);const foc=o.focus&&isFocus(wk,t.id);
   return `<div class="td ln${t.done?' done':''}${foc?' focus':''}"${o.find?' data-find':''}>
     <input type="checkbox" id="${cid}" data-act="done" data-id="${esc(t.id)}"${t.done?' checked':''} aria-label="完成：${esc(t.t)}">
+    ${o.priority?priorityProject(it):''}
     ${T.editTodo===ctx+':'+t.id?`<form class="td-edit" data-form="todo-edit"><textarea class="field" rows="1" id="te-${ctx}-${t.id}" name="t" aria-label="修改 To-Do" data-edit="todo" data-key="${ctx}:${esc(t.id)}" data-id="${esc(t.id)}" autocomplete="off">${esc(t.t)}</textarea></form>`
       :`<button type="button" class="td-t" data-act="todo-edit" data-id="${esc(t.id)}" data-v="${ctx}" title="点击修改"><span class="tx">${md(t.t)}</span>${t.del?' <span class="tag">已删除</span>':''}</button>`}
     ${lineEnd(o.chip&&it?itemChip(it):'',scheduleTag+dueBadge(t),`${assign}${inW?wkBtn(t,wk):''}${foc?focBtn(t.id,wk,true):''}${o.focus?'':focTag(t.id)}`)}
@@ -1331,6 +1355,7 @@ function weeklyLine(it,w,ctx,o={}){const wk=o.wk||CUR_WK;const on=recOn(wk,w.id)
   const acts=`${o.focus&&!foc&&!on?focBtn(w.id,wk,false):''}${on||sk?'':`<button type="button" class="wkb" data-act="wkly-skip" data-id="${esc(w.id)}" data-v="${wk}" title="只是这周不做，之前和之后的周照常出现">这周跳过</button>`}${w.gone?'':`<button type="button" class="wkb" data-act="to-once" data-id="${esc(w.id)}" data-item="${esc(iid)}" title="改成一次性 To-Do（放进本周）">改为一次</button>`}${o.noDel||w.gone?'':`<button class="x" type="button" data-act="wkly-del" data-id="${esc(w.id)}" data-item="${esc(iid)}" aria-label="删除每周任务：${esc(w.t)}">×</button>`}`;
   return `<div class="td ln${on?' done':''}${sk?' skipped':''}${foc?' focus':''}"${o.find?' data-find':''}>
     <input type="checkbox" id="${cid}" data-act="rec" data-id="${esc(w.id)}" data-item="${esc(iid)}" data-v="${wk}"${on?' checked':''}${sk?' disabled':''} aria-label="这周完成：${esc(w.t)}">
+    ${o.priority?priorityProject(it):''}
     ${T.editTodo===ctx+':'+w.id?`<form class="td-edit" data-form="todo-edit"><textarea class="field" rows="1" id="te-${ctx}-${w.id}" name="t" aria-label="${rec?'修改这周的记录':'修改每周任务'}" data-edit="wkly" data-key="${ctx}:${esc(w.id)}" data-id="${esc(w.id)}" data-item="${esc(iid)}"${rec?` data-rec="${wk}"`:''} autocomplete="off">${esc(w.t)}</textarea></form>`
       :`<button type="button" class="td-t" data-act="todo-edit" data-id="${esc(w.id)}" data-v="${ctx}" title="${rec?'点击修改，只改这一周':'点击修改，完成过的周不变'}"><span class="tx">${md(w.t)}</span></button>`}
     ${lineEnd(o.chip&&it?itemChip(it):'',`<span class="tag rep" title="${w.gone?'这个每周任务已删除，这周的完成记录保留':'每周自动出现'}">每周</span>${o.carried?`<span class="tag rolled" title="原计划 ${esc(o.carried)}">顺延 · ${mdShort(o.carried)}</span>`:''}${sk?'<span class="tag skip">这周跳过</span>':''}`,
@@ -1631,26 +1656,16 @@ function renderWeek(){
   const skippedW=weeklyFor(wk,true).filter(repeatsHere).filter(x=>skipOn(wk,x.w.id));
   const done=plan.filter(t=>t.done).length+doneW.length,total=plan.length+allW.length;
   const openPlan=plan.filter(t=>!t.done),donePlan=plan.filter(t=>t.done);
-  const CARDS=[['research','科研'],['intern','实习'],['rest','其他']];
-  const cardOf=it=>{const s=it&&itemSection(it);return s==='research'||s==='intern'?s:'rest'};
-  const SEC_I=Object.fromEntries(SECTIONS.map(([s],i)=>[s,i]));const secRank=it=>it?SEC_I[itemSection(it)]:SECTIONS.length;
-  const byArea={};const slot=(it,iid)=>{const a=cardOf(it);const A=byArea[a]=byArea[a]||{};return A[iid]=A[iid]||{w:[],t:[]}};
-  for(const x of allW)slot(x.it,x.iid).w.push(x.w);
-  for(const t of plan)slot(itemById(t.item),t.item).t.push(t);
-  /* in every group this week's focus lines come first, on their own: open ones before the rest, and done ones (which
-     still go to the end of the group) before the other done ones */
-  const entries=(it,g,fin)=>[...g.w.filter(w=>isChecked(w)===fin).map(w=>({f:isFocus(weekFor(w),w.id),h:weeklyLine(it,w,'wk',{wk:weekFor(w),carried:origin.get(w.id)?.from,noDel:true,find:true,focus:true})})),
-    ...g.t.filter(t=>!!t.done===fin).sort(byDdl).map(t=>({f:isFocus(wk,t.id),h:todoLine(t,'wk',{wk,carried:daily&&rollsTo(t,day)?plannedDay(t):'',remove:true,noWeek:true,noDel:true,find:true,focus:true})}))];
-  const focusFirst=es=>[...es.filter(e=>e.f),...es.filter(e=>!e.f)].map(e=>e.h).join('');
-  const lines=(it,g,fin)=>focusFirst(entries(it,g,fin));
-  const planHtml=CARDS.filter(([a])=>byArea[a]).map(([a,nm])=>{const groups=Object.entries(byArea[a]).sort(([x],[y])=>{const p=itemById(x),q=itemById(y);return secRank(p)-secRank(q)||byProj(p||{},q||{})});
-    let tot=0,dn=0;for(const [,g] of groups){tot+=g.w.length+g.t.length;dn+=g.w.filter(isChecked).length+g.t.filter(t=>t.done).length}
-    /* in 其他 each module (杂事, 维度, 思考) starts with a small label in its own tab colour, so the modules stay apart */
-    let mod='';
-    return `<section class="box wk-area" data-c="${a}"><div class="wk-area-h"><span class="dot" aria-hidden="true"></span><h2>${nm}</h2><span class="cnt">${dn}/${tot}</span></div><div class="wk-prog" aria-hidden="true"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div>${
-    groups.map(([iid,g])=>{const it=itemById(iid);const [tab,sub]=it?tabFor(it):['week',''];
-      const m=a==='rest'?(it?itemSection(it):'gone'):'';const lab=m&&m!==mod?`<h3 class="wk-mod" data-c="${m}"><span class="dot" aria-hidden="true"></span>${m==='gone'?'已删除':SECNAME[m]}</h3>`:'';mod=m;
-      return `${lab}<div class="wk-it">${it?`<button class="wk-it-h" type="button" data-act="goto" data-tab="${tab}" data-sub="${sub}" data-target="it-${esc(it.id)}">${it.kind==='proj'?`<span class="proj-id">${esc(it.id)}</span>`:''}<span>${esc(it.kind==='promo'?label(it):it.title)}</span></button>`:'<span class="wk-it-h">已删除的条目</span>'}<div class="todos">${[false,true].map(fin=>lines(it,g,fin)).join('')}</div></div>`}).join('')}</section>`}).join('');
+  // Day and week share the saved order. Project ownership is independent of position.
+  const priorityRows=[
+    ...allW.map(({it,w})=>({done:isChecked(w),focus:isFocus(weekFor(w),w.id),
+      html:weeklyLine(it,w,'wk',{wk:weekFor(w),carried:origin.get(w.id)?.from,noDel:true,find:true,focus:true,priority:true})})),
+    ...plan.slice().sort(byDdl).map(t=>({done:!!t.done,focus:isFocus(wk,t.id),
+      html:todoLine(t,'wk',{wk,carried:daily&&rollsTo(t,day)?plannedDay(t):'',remove:true,noWeek:true,noDel:true,find:true,focus:true,priority:true})}))
+  ].sort((a,b)=>Number(a.done)-Number(b.done)||Number(b.focus)-Number(a.focus))
+  const planHtml=priorityRows.length?`<section class="box wk-area priority" data-c="priority">
+    <div class="priorityTitle"><h2>任务优先级</h2>${total-done>1?'<span>拖动左侧六点调整顺序</span>':''}</div>
+    <div class="todos">${priorityRows.map(row=>row.html).join('')}</div></section>`:''
   const prev=addWeeks(wk,-1);const carry=planIds(prev).map(todoById).filter(t=>t&&!t.done&&!t.del&&!inWeek(t.id,wk));
   const open=liveTodos().filter(t=>!t.done&&!inWeek(t.id,wk));
   const pickList=open.filter(t=>!U.pickArea||itemSection(itemById(t.item))===U.pickArea);
@@ -2079,7 +2094,7 @@ function ensurePanels(){const host=document.getElementById('panels');if(host.dat
 const TaskSort=(()=>{
   let drag=null
   const key=row=>row.dataset.sortKey
-  const group=row=>row.classList.contains('done')?'done':row.classList.contains('focus')?'focus':'open'
+  const group=row=>row.classList.contains('done')?'done':row.closest('.priority')?'open':row.classList.contains('focus')?'focus':'open'
   const peers=row=>[...row.parentElement.children].filter(x=>key(x)&&group(x)===group(row))
   function prepare(panel){
     const ranks=new Map((Array.isArray(D.taskOrder)?D.taskOrder:[]).map((id,i)=>[id,i]))
@@ -2099,7 +2114,7 @@ const TaskSort=(()=>{
         items.sort((a,b)=>(ranks.get(key(a))??Infinity)-(ranks.get(key(b))??Infinity))
         for(const row of items){
           list.append(row)
-          if(items.length<2)continue
+          if(items.length<2||list.closest('.priority')&&group(row)==='done')continue
           row.classList.add('has-grip')
           const btn=document.createElement('button')
           btn.type='button';btn.className='grip'
