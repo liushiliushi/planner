@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B83/wZuoUR5h6uRevZQ7E2szeSYmgNXUhiLD04RteRI='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wu8Ez0qdGlZnLCAkT2qpBFZVKID39N2jTD5WwYYgv9A='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-12">
+<meta name="app-build" content="planner-pages-13">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.cxPage{max-width:830px;margin:0 auto 42px;overflow-wrap:anywhere}
 .cxLine,.cxBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cxLine{justify-content:space-between}
@@ -1639,21 +1639,18 @@ function renderWeek(){
   for(const t of plan)slot(itemById(t.item),t.item).t.push(t);
   /* in every group this week's focus lines come first, on their own: open ones before the rest, and done ones (which
      still go to the end of the group) before the other done ones */
-  const entries=(it,g,fin,chip)=>[...g.w.filter(w=>isChecked(w)===fin).map(w=>({f:isFocus(weekFor(w),w.id),h:weeklyLine(it,w,'wk',{wk:weekFor(w),carried:origin.get(w.id)?.from,noDel:true,find:true,focus:true,chip})})),
-    ...g.t.filter(t=>!!t.done===fin).sort(byDdl).map(t=>({f:isFocus(wk,t.id),h:todoLine(t,'wk',{wk,carried:daily&&rollsTo(t,day)?plannedDay(t):'',remove:true,noWeek:true,noDel:true,find:true,focus:true,chip})}))];
+  const entries=(it,g,fin)=>[...g.w.filter(w=>isChecked(w)===fin).map(w=>({f:isFocus(weekFor(w),w.id),h:weeklyLine(it,w,'wk',{wk:weekFor(w),carried:origin.get(w.id)?.from,noDel:true,find:true,focus:true})})),
+    ...g.t.filter(t=>!!t.done===fin).sort(byDdl).map(t=>({f:isFocus(wk,t.id),h:todoLine(t,'wk',{wk,carried:daily&&rollsTo(t,day)?plannedDay(t):'',remove:true,noWeek:true,noDel:true,find:true,focus:true})}))];
   const focusFirst=es=>[...es.filter(e=>e.f),...es.filter(e=>!e.f)].map(e=>e.h).join('');
-  const lines=(it,g,fin,chip)=>focusFirst(entries(it,g,fin,chip));
+  const lines=(it,g,fin)=>focusFirst(entries(it,g,fin));
   const planHtml=CARDS.filter(([a])=>byArea[a]).map(([a,nm])=>{const groups=Object.entries(byArea[a]).sort(([x],[y])=>{const p=itemById(x),q=itemById(y);return secRank(p)-secRank(q)||byProj(p||{},q||{})});
     let tot=0,dn=0;for(const [,g] of groups){tot+=g.w.length+g.t.length;dn+=g.w.filter(isChecked).length+g.t.filter(t=>t.done).length}
-    /* in 科研 every lead project keeps its own group; the participate projects share one, each line tagged with its project */
-    const part=a==='research'?groups.filter(([iid])=>{const it=itemById(iid);return it&&it.kind!=='proj'}):[];
     /* in 其他 each module (杂事, 维度, 思考) starts with a small label in its own tab colour, so the modules stay apart */
     let mod='';
     return `<section class="box wk-area" data-c="${a}"><div class="wk-area-h"><span class="dot" aria-hidden="true"></span><h2>${nm}</h2><span class="cnt">${dn}/${tot}</span></div><div class="wk-prog" aria-hidden="true"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div>${
-    groups.filter(x=>!part.includes(x)).map(([iid,g])=>{const it=itemById(iid);const [tab,sub]=it?tabFor(it):['week',''];
+    groups.map(([iid,g])=>{const it=itemById(iid);const [tab,sub]=it?tabFor(it):['week',''];
       const m=a==='rest'?(it?itemSection(it):'gone'):'';const lab=m&&m!==mod?`<h3 class="wk-mod" data-c="${m}"><span class="dot" aria-hidden="true"></span>${m==='gone'?'已删除':SECNAME[m]}</h3>`:'';mod=m;
-      return `${lab}<div class="wk-it">${it?`<button class="wk-it-h" type="button" data-act="goto" data-tab="${tab}" data-sub="${sub}" data-target="it-${esc(it.id)}">${it.kind==='proj'?`<span class="proj-id">${esc(it.id)}</span>`:''}<span>${esc(it.kind==='promo'?label(it):it.title)}</span></button>`:'<span class="wk-it-h">已删除的条目</span>'}<div class="todos">${[false,true].map(fin=>lines(it,g,fin)).join('')}</div></div>`}).join('')}${
-    part.length?`<div class="wk-it wk-part"><button class="wk-it-h" type="button" data-act="goto" data-tab="research" data-sub="" data-target="r-collab"><span>Participate Project</span></button><div class="todos">${[false,true].map(fin=>focusFirst(part.flatMap(([iid,g])=>entries(itemById(iid),g,fin,true)))).join('')}</div></div>`:''}</section>`}).join('');
+      return `${lab}<div class="wk-it">${it?`<button class="wk-it-h" type="button" data-act="goto" data-tab="${tab}" data-sub="${sub}" data-target="it-${esc(it.id)}">${it.kind==='proj'?`<span class="proj-id">${esc(it.id)}</span>`:''}<span>${esc(it.kind==='promo'?label(it):it.title)}</span></button>`:'<span class="wk-it-h">已删除的条目</span>'}<div class="todos">${[false,true].map(fin=>lines(it,g,fin)).join('')}</div></div>`}).join('')}</section>`}).join('');
   const prev=addWeeks(wk,-1);const carry=planIds(prev).map(todoById).filter(t=>t&&!t.done&&!t.del&&!inWeek(t.id,wk));
   const open=liveTodos().filter(t=>!t.done&&!inWeek(t.id,wk));
   const pickList=open.filter(t=>!U.pickArea||itemSection(itemById(t.item))===U.pickArea);
