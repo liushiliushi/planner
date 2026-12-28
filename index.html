@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DaHEOravDweK3WbUpD+79XLCbsYAh+o5W+NWkTtETDA='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y7jmKzNovb0DMVkK4voNF8l+XrTNJJ0G0vU6sHz7TJg='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-15">
+<meta name="app-build" content="planner-pages-16">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.cxPage{max-width:830px;margin:0 auto 42px;overflow-wrap:anywhere}
 .cxLine,.cxBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cxLine{justify-content:space-between}
@@ -1145,9 +1145,24 @@ U.exp=U.exp||{};U.selView=U.selView||{};
 const T={editStudent:'',addingStudent:false,editTodo:'',ddlOpen:{},open:{},openLog:{},editBlock:'',editItem:'',adding:'',editConv:'',picker:false,confirm:'',connectErr:'',connectStage:'',stale:{}};
 const saveUI=()=>ls.set(UI_KEY,U);
 let IX={items:new Map(),todos:new Map(),byItem:new Map()};
+// One shared owner keeps standalone errands compatible with planning and weekly repeats.
+const ERRANDS={id:'admin-inbox',area:'admin',kind:'todo',title:'杂事'}
+function flattenErrands(data){
+  const used=new Set(data.todos.map(t=>t.item))
+  for(const it of data.items){
+    if(it.area!=='admin'||it.id===ERRANDS.id||it.flatAdmin)continue
+    it.flatAdmin=true
+    if(used.has(it.id)||it.weekly?.length||!it.title)continue
+    // Stable IDs prevent duplicates when two clients open the old format.
+    data.todos.push({id:'errand-'+it.id,item:ERRANDS.id,t:it.title,created:it.created||'',done:['完成','Done'].includes(it.st)})
+    used.add(ERRANDS.id)
+  }
+  if(used.has(ERRANDS.id)&&!data.items.some(it=>it.id===ERRANDS.id))data.items.push({...ERRANDS})
+}
 const adopt=x=>normalize(clone(x));
 function normalize(d){const out=Object.assign(clone(EMPTY),d||{});for(const k of Object.keys(EMPTY))if(out[k]==null)out[k]=clone(EMPTY[k]);
   for(const it of out.items){if(it.kind==='lead'){it.kind='collab';it.set='collab'}if(it.area==='intern'||it.area==='visit')it.area='exp'}
+  flattenErrands(out)
   /* a week that has become part of a merged run hands what it holds to the run's first week (a page from before the
      merge could still have written there) */
   if(isObj(out.weeks)){const {H}=spansOf(out.weeks);for(const x of Object.keys(H))if(out.weeks[x])foldWeek(out.weeks,H[x],x)}
@@ -1385,11 +1400,13 @@ setInterval(refreshDate,30000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDate()})
 function saveScheduled(f,item,v){
   refreshDate(false)
-  const it=itemById(item)
-  if(!it){toast('请先在科研、实习或杂事中添加一个项目');return}
+  let it=itemById(item)
+  if(!it&&item===ERRANDS.id)it={...ERRANDS}
+  if(!it){toast('请选择项目或杂事');return}
   const when=v('when'),day=when==='today'?TODAY_ISO:when==='week'?'':v('scheduled')
   if(day&&(!DAY_RE.test(day)||day<'1000-01-01')){toast('请选择有效的计划日期');return}
   const wk=day?planOf(day):CUR_WK
+  if(item===ERRANDS.id&&!itemById(item))D.items.push(it)
   if(v('rep')){
     const w={id:'w'+uid(),t:v('t'),created:day||TODAY_ISO}
     if(day)w.weekday=parseD(day).getDay()
@@ -1677,7 +1694,9 @@ function renderWeek(){
   const logsThisWeek=D.logs.filter(l=>!l.auto&&l.d>=mon&&l.d<=sun&&visibleItem(itemById(l.item)));
   const others=Object.keys(D.weeks).filter(k=>k!==wk&&!HEAD[k]).sort().reverse();
   const quick=`<form class="add slim" data-form="wk-quick" data-wk="${wk}">
-      <select class="field" id="wkq-item" name="item" required aria-label="属于哪个条目">${D.items.some(visibleItem)?'':'<option value="">请先在科研、实习或杂事中添加项目</option>'}${SECTIONS.map(([a,nm])=>{const its=secItems(a);return its.length?`<optgroup label="${nm}">${its.map(it=>`<option value="${esc(it.id)}"${it.id===U.lastItem?' selected':''}>${esc(label(it))}</option>`).join('')}</optgroup>`:''}).join('')}</select>
+      <select class="field" id="wkq-item" name="item" required aria-label="属于哪个条目">${SECTIONS.map(([a,nm])=>{
+        if(a==='admin')return `<option value="${ERRANDS.id}"${U.lastItem===ERRANDS.id||itemById(U.lastItem)?.area==='admin'?' selected':''}>杂事</option>`
+        const its=secItems(a);return its.length?`<optgroup label="${nm}">${its.map(it=>`<option value="${esc(it.id)}"${it.id===U.lastItem?' selected':''}>${esc(label(it))}</option>`).join('')}</optgroup>`:''}).join('')}</select>
       <input type="text" class="field" id="wkq-t" name="t" placeholder="+ 新建 To-Do" required aria-label="新 To-Do">
       ${scheduleFields(daily?(day===TODAY_ISO?'today':'date'):isCur?'week':'date',daily?day:mon)}
       <button class="btn sm" type="submit">添加</button></form>`;
@@ -1765,11 +1784,21 @@ function renderIntern(){
   ${group('intern-ref','实习资料',notes(['intern_intro']),{closed:true})}</div>`
 }
 function renderAdmin(){
-  const its=areaItems('admin');
-
+  const its=areaItems('admin')
+  const rows=[[],[]]
+  for(const it of its){
+    const opts={find:true,chip:it.id!==ERRANDS.id}
+    for(const w of it.weekly||[])rows[+recOn(CUR_WK,w.id)].push(weeklyLine(it,w,'admin',opts))
+    for(const t of todosOf(it))rows[+!!t.done].push(todoLine(t,'admin',opts))
+  }
+  const history=its.filter(it=>it.sub||it.notes||D.logs.some(l=>l.item===it.id)).map(it=>
+    `<div class="box"><strong>${esc(it.title)}</strong>${it.sub?md(it.sub):''}${it.notes?md(it.notes):''}${logPart(it)}</div>`).join('')
   return `<div class="narrow stack">
-  ${pageHead('杂事',addBtn('admin','todo','+ 杂事'))}
-  ${itemList(its,'admin','todo','例如：组会 slides、报销')}
+  ${pageHead('杂事')}
+  <section class="box quick-box">${todoAdd(ERRANDS)}</section>
+  <section class="box todos" id="admin-list">${rows[0].join('')||'<span class="muted">暂无待办</span>'}</section>
+  ${group('admin-done','已完成',rows[1].length?'<div class="box todos">'+rows[1].join('')+'</div>':'',{closed:true,count:rows[1].length})}
+  ${group('admin-history','历史记录',history,{closed:true})}
   ${group('a-ref','资料',notes(['dim_teaching']),{closed:true})}</div>`}
 
 /* 维度: the long-term assets besides papers — people, talks, visibility, service, funding */
@@ -2253,7 +2282,7 @@ function reveal(el){
   }
   saveUI();
 }
-function goto(tab,target,sub){setTab(tab,sub);requestAnimationFrame(()=>{const el=document.getElementById(target);if(el){reveal(el);flash(el)}else window.scrollTo({top:0})})}
+function goto(tab,target,sub){if(tab==='admin')target='admin-list';setTab(tab,sub);requestAnimationFrame(()=>{const el=document.getElementById(target);if(el){reveal(el);flash(el)}else window.scrollTo({top:0})})}
 function flash(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}
 let toastT,undoSnap=null;const snapshot=()=>{undoSnap=clone(D)};
 function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=esc(msg)+(undo?' <button type="button" class="linkbtn" data-act="undo" style="color:inherit;text-decoration:underline;margin-left:8px">撤销</button>':'');Motion.show(t);clearTimeout(toastT);toastT=setTimeout(()=>Motion.hide(t),undo?6000:2400)}
