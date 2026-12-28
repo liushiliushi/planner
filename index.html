@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ypZI9MCa1dyrptn5T2tbnNp+eN5/zqlxqsDEOTRODAg='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B83/wZuoUR5h6uRevZQ7E2szeSYmgNXUhiLD04RteRI='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-11">
+<meta name="app-build" content="planner-pages-12">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.cxPage{max-width:830px;margin:0 auto 42px;overflow-wrap:anywhere}
 .cxLine,.cxBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cxLine{justify-content:space-between}
@@ -29,6 +29,11 @@
 .cxEmpty{margin:24px 0;text-align:center}
 .cxEmpty h2{font-size:18px}
 .cxEmpty p{margin:12px auto 18px;max-width:420px}
+
+.projectMeta{flex:1 1 0;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px}
+.projectMeta strong{color:var(--ink);font-size:18px;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.projectMeta small{white-space:nowrap;font-size:12px;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
+.projectMeta + span{flex:none;align-self:flex-start}
 </style>
 <title>PhD Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2740,7 +2745,7 @@ function cxCards(){
   return `<section class="cxGroup ${key}"><h2>${label}</h2>${rows.map(t=>{
    const state=cxState(t)
    const detail={unknown:'等待 Mac 同步这条会话的状态。',old:'绑定后还没有新的回复。',stale:'一段时间没有收到新状态，请在 Mac 上核对。',stopped:'会话已中断，请在 Mac 上查看原因。',review:'请核对结果后再确认完成。'}[state]
-   return `<article class="box"><div class="cxLine"><small>${esc(itemById(t.item)?.title||'')}${stamp(t)?' · 最近活动 '+cxTime(stamp(t)):''}</small>${cxBadge(t)}</div>
+   return `<article class="box"><div class="cxLine"><div class="projectMeta"><strong>${esc(itemById(t.item)?.title||'')}</strong>${stamp(t)?`<small>最近活动 ${cxTime(stamp(t))}</small>`: ''}</div>${cxBadge(t)}</div>
     <h3>${esc(t.t)}</h3>${detail?`<p class="hint">${detail}</p>`:''}
     ${t.codexProgress?`<p class="cxNote">${esc(t.codexProgress)}</p>`:''}
     <div class="cxBtns">${state==='review'&&!cxError?`<button class="btn" data-act="cx-done" data-id="${esc(t.id)}">确认完成</button>`:''}
