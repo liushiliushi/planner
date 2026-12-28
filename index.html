@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gy60yHz3hmpuB61rmrXMkORKaYCY5ceWCRk9YDvVaH8='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DaHEOravDweK3WbUpD+79XLCbsYAh+o5W+NWkTtETDA='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="planner-pages-14">
+<meta name="app-build" content="planner-pages-15">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.cxPage{max-width:830px;margin:0 auto 42px;overflow-wrap:anywhere}
 .cxLine,.cxBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cxLine{justify-content:space-between}
@@ -1302,7 +1302,7 @@ const plain=s=>String(s||'').replace(/\*\*/g,'');
 const ST_TONE={Pushing:'active','进行中':'active','参与中':'active','合作中':'active',Submitting:'hot','In submission':'hot','面试中':'hot','申请中':'hot','已投递':'hot','已提交':'hot',Maintaining:'good',Offer:'good','已确定':'good','有结果':'good','完成':'good',Done:'good','保持联系':'good',Starting:'prep','准备中':'prep','联系中':'prep','聊过':'prep'};
 function stSel(it){const v=st(it);const opts=SETS[setOf(it)];return `<select class="pill st" data-tone="${ST_TONE[v]||'mute'}" data-act="st" data-id="${esc(it.id)}" aria-label="状态：${esc(it.title)}">${(opts.includes(v)?opts:[v,...opts]).map(k=>`<option${k===v?' selected':''}>${esc(k)}</option>`).join('')}</select>`}
 function dueBadge(t){if(t.done||!t.ddl)return '';const n=daysTo(t.ddl);if(n===null)return '';
-  if(n<0)return `<span class="due over">逾期 ${-n} 天</span>`;if(n===0)return `<span class="due over">今天</span>`;
+  if(n<0)return `<span class="due over">逾期 ${-n} 天</span>`;if(n===0)return `<span class="tag" title="今天截止">今天</span>`;
   return `<span class="due ${n<=7?'soon':'later'}">${n<=7?'还剩 '+n+' 天':mdShort(t.ddl)}</span>`}
 function itemChip(it){const [tab,sub]=tabFor(it);return `<button class="ichip" type="button" data-act="goto" data-tab="${tab}" data-sub="${sub}" data-target="it-${esc(it.id)}" title="${esc(label(it))}">${esc(label(it))}</button>`}
 function wkBtn(t,wk){const on=inWeek(t.id,wk);return `<button type="button" class="wkb${on?' on':''}" data-act="wk-toggle" data-id="${esc(t.id)}" data-v="${wk}" aria-pressed="${on}" title="${on?'从这周计划移除':'加入这周计划'}">${on?(wk===CUR_WK?'本周':'已排'):'+本周'}</button>`}
@@ -1320,7 +1320,9 @@ function todoLine(t,ctx,o={}){
   const it=itemById(t.item);const cid=`cb-${ctx}-${t.id}`;const wk=o.wk||CUR_WK;
   const ddl=o.noDdl?'':(t.ddl||T.ddlOpen[t.id])?`<input type="date" id="dd-${ctx}-${t.id}" class="ddl" data-act="ddl" data-id="${esc(t.id)}" value="${esc(t.ddl||'')}" aria-label="DDL：${esc(t.t)}">`:(t.done?'':`<button type="button" class="wkb" data-act="ddl-open" data-id="${esc(t.id)}" data-v="${ctx}">DDL</button>`);
   const targetDay=wk===CUR_WK?TODAY_ISO:U.day&&planOf(U.day)===wk?U.day:''
-  const scheduleTag=o.carried?`<span class="tag rolled" title="原计划 ${esc(o.carried)}">顺延 · ${mdShort(o.carried)}</span>`:t.scheduled?`<span class="tag" title="计划日期 ${esc(t.scheduled)}">计划 ${mdShort(t.scheduled)}</span>`:''
+  const scheduleTag=o.carried?`<span class="tag rolled" title="原计划 ${esc(o.carried)}">顺延 · ${mdShort(o.carried)}</span>`:t.scheduled===TODAY_ISO
+    ?(!t.done&&t.ddl===TODAY_ISO?'':'<span class="tag" title="计划在今天">今天</span>')
+    :t.scheduled?`<span class="tag" title="计划日期 ${esc(t.scheduled)}">计划 ${mdShort(t.scheduled)}</span>`:''
   const assign=ctx==='wk'&&U.weekMode&&targetDay&&!t.done&&!t.scheduled?`<button type="button" class="wkb" data-act="assign-day" data-id="${esc(t.id)}" data-v="${targetDay}">安排到${targetDay===TODAY_ISO?'今天':mdShort(targetDay)}</button>`:''
   const inW=!o.noWeek&&!t.del&&inWeek(t.id,wk);const foc=o.focus&&isFocus(wk,t.id);
   return `<div class="td ln${t.done?' done':''}${foc?' focus':''}"${o.find?' data-find':''}>
